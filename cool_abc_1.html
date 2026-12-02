@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>康軒國小英語 Cool ABC 1 洗耳朵播放器</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background: linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 35%, #FFFBEB 100%);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Warm Coral-Orange Seekable Progress Slider */
+    input[type="range"].audio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: #FED7AA;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].audio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #EA580C;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].audio-slider::-webkit-slider-thumb:active {
+      transform: scale(1.2);
+    }
+
+    input[type="range"].audio-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #EA580C;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.45);
+      cursor: pointer;
+    }
+
+    @keyframes spinFast {
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-fast {
+      animation: spinFast 0.8s linear infinite;
+    }
+
+    /* Custom Scrollbar for Playlist */
+    .playlist-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .playlist-scroll::-webkit-scrollbar-thumb {
+      background-color: #FDBA74;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="font-sans text-slate-800 antialiased min-h-screen pb-16">
+
+  <!-- Main Single-Column Mobile Container -->
+  <div class="w-full max-w-[560px] mx-auto px-3.5 sm:px-5 pt-3 sm:pt-5 space-y-4">
+
+    <!-- Top App Header -->
+    <header class="flex items-center justify-between gap-2 px-1">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a
+          href="./index.html"
+          aria-label="返回學習入口"
+          class="w-10 h-10 rounded-2xl bg-white/90 hover:bg-white border border-orange-200 text-orange-600 flex items-center justify-center shadow-sm active:scale-95 transition shrink-0 font-extrabold text-base"
+          title="返回首頁入口"
+        >
+          ←
+        </a>
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 text-white flex items-center justify-center shadow-md shadow-orange-600/25 text-xl shrink-0">
+          🏫
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-orange-950 truncate">
+              康軒 Cool ABC 1
+            </h1>
+            <span class="px-2 py-0.5 rounded-full bg-orange-600 text-white text-[10px] font-extrabold tracking-wide shrink-0">
+              CA1
+            </span>
+          </div>
+          <p class="text-xs font-medium text-orange-900/65 truncate">
+            學校課本洗耳朵播放器 · 離線快取 / 循環播放
+          </p>
+        </div>
+      </div>
+
+      <!-- Active Sleep Timer Pill in Header -->
+      <div id="headerTimerBadge" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-full bg-orange-900 text-amber-200 text-xs font-bold border border-orange-700 shadow-sm tabular-nums shrink-0">
+        <span>🌙</span>
+        <span id="headerTimerText">00:00</span>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         1. Sticky Now-Playing Control Card
+    ========================================================== -->
+    <section id="nowPlayingCard" class="sticky top-2.5 z-30 bg-white/95 backdrop-blur-md rounded-3xl shadow-xl shadow-orange-950/10 border border-orange-200/80 p-4 sm:p-5 transition-all">
+
+      <!-- Top Badges Row -->
+      <div class="flex items-start justify-between gap-2 mb-2.5">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+            <span id="nowUnitBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-orange-600 text-white shadow-sm">
+              Unit 1
+            </span>
+            <span id="nowSourceBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+              未匯入
+            </span>
+            <span id="repeatProgressBadge" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+              第 1/2 遍
+            </span>
+            <span id="gapStatusBadge" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200 tabular-nums">
+              停頓 1.5s...
+            </span>
+          </div>
+
+          <h2 id="nowTrackTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">
+            #08 · Track 8
+          </h2>
+          <p id="nowTrackSub" class="text-xs font-medium text-slate-400 truncate mt-0.5">
+            008CA1_U1_Track8.mp3 · 待播第 1 / 25 首
+          </p>
+        </div>
+
+        <!-- Buffering Spinner -->
+        <div id="loadingIndicator" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200 text-xs font-bold shrink-0">
+          <svg class="w-3.5 h-3.5 text-orange-600 animate-spin-fast" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          <span>載入中</span>
+        </div>
+      </div>
+
+      <!-- Friendly Missing / Error Prompt Banner -->
+      <div id="statusBanner" class="hidden mb-3 px-3 py-2.5 rounded-2xl bg-orange-50 border border-orange-300 text-orange-950 text-xs font-semibold flex items-center justify-between gap-2">
+        <span id="statusBannerMsg" class="leading-snug">此音軌尚未匯入，請先點下方「選取 MP3 檔案」。</span>
+        <button id="bannerActionBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold active:scale-95 transition">
+          立即匯入
+        </button>
+      </div>
+
+      <!-- Seekable Progress Bar -->
+      <div class="mb-4">
+        <input
+          id="progressSlider"
+          type="range"
+          min="0"
+          max="100"
+          step="0.1"
+          value="0"
+          aria-label="播放進度"
+          class="audio-slider"
+        />
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-400 mt-1.5 tabular-nums">
+          <span id="currentTimeLabel">00:00</span>
+          <span id="totalTimeLabel">03:27</span>
+        </div>
+      </div>
+
+      <!-- Main Playback Controls -->
+      <div class="flex items-center justify-center gap-6 sm:gap-8 mb-4">
+        <!-- Previous Track -->
+        <button
+          id="prevBtn"
+          type="button"
+          aria-label="上一首"
+          class="w-14 h-14 rounded-2xl bg-orange-50 hover:bg-orange-100 active:scale-95 text-orange-800 flex items-center justify-center transition shadow-sm border border-orange-200/80"
+        >
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+          </svg>
+        </button>
+
+        <!-- Play / Pause (Prominent Circular Button) -->
+        <button
+          id="playPauseBtn"
+          type="button"
+          aria-label="播放或暫停"
+          class="w-[74px] h-[74px] rounded-full bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 hover:from-orange-700 hover:to-amber-600 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-orange-600/35 transition"
+        >
+          <!-- Play Icon -->
+          <svg id="playIcon" class="w-9 h-9 ml-1" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <!-- Pause Icon -->
+          <svg id="pauseIcon" class="w-9 h-9 hidden" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+          </svg>
+        </button>
+
+        <!-- Next Track -->
+        <button
+          id="nextBtn"
+          type="button"
+          aria-label="下一首"
+          class="w-14 h-14 rounded-2xl bg-orange-50 hover:bg-orange-100 active:scale-95 text-orange-800 flex items-center justify-center transition shadow-sm border border-orange-200/80"
+        >
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Ear-Washing Quick Settings Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <!-- Single-Track Repeat -->
+        <button id="repeatBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-slate-50 hover:bg-orange-50 border border-slate-200 text-xs font-bold text-slate-700 active:scale-95 transition min-h-[44px]">
+          <span>🔁</span>
+          <span id="repeatBtnText">播 1 遍</span>
+        </button>
+
+        <!-- Play Order -->
+        <button id="orderBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-slate-50 hover:bg-orange-50 border border-slate-200 text-xs font-bold text-slate-700 active:scale-95 transition min-h-[44px]">
+          <span id="orderBtnIcon">➡️</span>
+          <span id="orderBtnText">順序循環</span>
+        </button>
+
+        <!-- Playback Speed -->
+        <button id="speedBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-slate-50 hover:bg-orange-50 border border-slate-200 text-xs font-bold text-slate-700 active:scale-95 transition min-h-[44px]">
+          <span>⚡</span>
+          <span id="speedBtnText">語速 1.0x</span>
+        </button>
+
+        <!-- Inter-Track Pause -->
+        <button id="gapBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-slate-50 hover:bg-orange-50 border border-slate-200 text-xs font-bold text-slate-700 active:scale-95 transition min-h-[44px]">
+          <span>⏱️</span>
+          <span id="gapBtnText">無停頓</span>
+        </button>
+
+        <!-- Sleep Timer -->
+        <button id="timerBtn" type="button" class="col-span-2 sm:col-span-2 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-slate-50 hover:bg-amber-50 border border-slate-200 text-xs font-bold text-slate-700 active:scale-95 transition min-h-[44px] tabular-nums">
+          <span>🌙</span>
+          <span id="timerBtnText">定時關閉：關閉</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. Audio Source Setup Card ("音檔來源設定" - IndexedDB + Proxy)
+    ========================================================== -->
+    <section id="sourceSetupCard" class="bg-white rounded-3xl shadow-sm border border-orange-200/80 overflow-hidden">
+      <button
+        id="sourceToggleBtn"
+        type="button"
+        class="w-full flex items-center justify-between gap-2 p-4 sm:p-5 text-left"
+      >
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-lg">💾</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-base font-extrabold text-slate-900">音檔來源設定</span>
+              <span id="cachedCountBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-200 tabular-nums">
+                已快取 0 / 75 軌
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium mt-0.5">
+              匯入一次即永久離線快取在手機瀏覽器中
+            </p>
+          </div>
+        </div>
+        <svg id="sourceChevron" class="w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+
+      <!-- Collapsible Body (Default Open when 0 tracks cached, auto-collapses once imported) -->
+      <div id="sourceSetupBody" class="px-4 sm:px-5 pb-5 pt-1 border-t border-orange-100 space-y-3.5">
+        <!-- Clear Explanation Box -->
+        <div class="p-3 rounded-2xl bg-amber-50/90 border border-amber-200/80 text-xs text-amber-950 leading-relaxed">
+          <strong>💡 為什麼需要匯入音檔？</strong><br />
+          康軒官網伺服器設有時效簽名與來源網域防護（會回傳 403 阻擋外部網頁直連）。只要把下載好的 MP3 匯入一次，系統會自動存入本機 <strong>IndexedDB 離線快取</strong>，以後打開網頁免網路也能隨時循環洗耳朵！
+        </div>
+
+        <!-- Primary Import Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- 1) Multi-file picker (iPhone / Android Safari & Chrome friendly) -->
+          <button
+            id="importFilesBtn"
+            type="button"
+            class="flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white text-sm font-extrabold shadow-md shadow-orange-500/20 active:scale-[0.98] transition"
+          >
+            <span>📂</span>
+            <span>選取 MP3 檔案（iPhone / Android 適用）</span>
+          </button>
+
+          <!-- 2) Directory picker (Desktop / Android) -->
+          <button
+            id="importFolderBtn"
+            type="button"
+            class="flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-orange-50 hover:bg-orange-100 text-orange-900 border-2 border-orange-200 text-sm font-extrabold active:scale-[0.98] transition"
+          >
+            <span>📁</span>
+            <span>選取整個資料夾（電腦 / Android）</span>
+          </button>
+        </div>
+
+        <!-- Hidden File Inputs -->
+        <input id="fileInputMultiple" type="file" multiple accept="audio/*,.mp3" class="hidden" />
+        <input id="fileInputDirectory" type="file" webkitdirectory directory multiple class="hidden" />
+
+        <!-- Import Progress Bar (Visible during import) -->
+        <div id="importProgressWrap" class="hidden p-3 rounded-2xl bg-orange-50 border border-orange-200">
+          <div class="flex items-center justify-between text-xs font-bold text-orange-900 mb-1.5">
+            <span id="importProgressText">正在寫入離線快取...</span>
+            <span id="importProgressPct" class="tabular-nums">0%</span>
+          </div>
+          <div class="w-full h-2 bg-orange-200 rounded-full overflow-hidden">
+            <div id="importProgressBar" class="h-full bg-orange-600 transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Cache Status & Clear Action -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span id="cacheStatusHint" class="text-xs font-semibold text-slate-500">
+            支援檔名完全比對或前三碼編號（001～075）自動配對
+          </span>
+          <button
+            id="clearCacheBtn"
+            type="button"
+            class="hidden shrink-0 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold active:scale-95 transition"
+          >
+            清除快取
+          </button>
+        </div>
+
+        <!-- Secondary Fallback Options (Collapsible <details>) -->
+        <details class="group rounded-2xl bg-slate-50 border border-slate-200/90 p-3">
+          <summary class="text-xs font-extrabold text-slate-700 cursor-pointer select-none flex items-center justify-between">
+            <span>🌐 進階備用選項（自訂中轉代理網址 / 康軒官方網頁）</span>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-200 space-y-3">
+            <div>
+              <label for="proxyUrlInput" class="block text-xs font-bold text-slate-700 mb-1">
+                自訂串流代理網址（例如 Cloudflare Worker URL）
+              </label>
+              <div class="flex gap-2">
+                <input
+                  id="proxyUrlInput"
+                  type="url"
+                  placeholder="https://your-worker.workers.dev"
+                  class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-slate-300 focus:border-orange-500 text-xs font-medium text-slate-800 outline-none"
+                />
+                <button
+                  id="saveProxyBtn"
+                  type="button"
+                  class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold active:scale-95 transition"
+                >
+                  儲存
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">
+                若未匯入本機檔案且有填寫代理網址，將自動透過代理串流康軒音檔。
+              </p>
+            </div>
+
+            <a
+              href="https://listeningdata.knsh.com.tw/cd_online/V1/index.html?field=CA1"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white hover:bg-orange-50 text-orange-700 border border-orange-200 text-xs font-extrabold active:scale-[0.98] transition"
+            >
+              <span>🔗</span>
+              <span>開啟康軒官方線上聽網頁（新分頁）</span>
+            </a>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. Unit Selection Panel ("選擇洗耳朵範圍")
+    ========================================================== -->
+    <section class="bg-white rounded-3xl shadow-sm border border-orange-200/80 p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <span>📚</span>
+          <span>選擇洗耳朵範圍</span>
+        </h2>
+        <span id="selectedUnitsSummary" class="text-xs font-extrabold text-orange-700 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-full">
+          已選 2 單元
+        </span>
+      </div>
+
+      <!-- Quick Presets -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        <button id="presetAllBtn" type="button" class="py-2.5 px-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-900 text-xs font-bold active:scale-95 transition">
+          全選 (75 軌)
+        </button>
+        <button id="presetMidtermBtn" type="button" class="py-2.5 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold active:scale-95 transition">
+          期中範圍 (Intro~R1)
+        </button>
+        <button id="presetFinalBtn" type="button" class="py-2.5 px-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold active:scale-95 transition">
+          期末範圍 (U3~附錄)
+        </button>
+        <button id="presetClearBtn" type="button" class="py-2.5 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold active:scale-95 transition">
+          清空
+        </button>
+      </div>
+
+      <!-- 9-Unit Chips Grid -->
+      <div id="unitGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <!-- Dynamically rendered by JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. Expandable Active Track List ("目前待播清單")
+    ========================================================== -->
+    <section class="bg-white rounded-3xl shadow-sm border border-orange-200/80 overflow-hidden">
+      <div class="flex items-center justify-between p-4 sm:p-5">
+        <button id="playlistToggleBtn" type="button" class="flex-1 flex items-center justify-between text-left gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🎵</span>
+            <span class="text-base font-extrabold text-slate-900">目前待播清單</span>
+            <span id="playlistCountBadge" class="text-xs font-bold bg-orange-50 text-orange-800 border border-orange-200 px-2.5 py-0.5 rounded-full">
+              0 首
+            </span>
+          </div>
+          <svg id="playlistChevron" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Expandable Body (Default Expanded for Easy Track Inspection) -->
+      <div id="playlistBody" class="border-t border-orange-100">
+        <div class="flex items-center justify-between px-4 py-2.5 bg-orange-50/60 border-b border-orange-100">
+          <span class="text-xs font-medium text-slate-500">點選任一音軌立即播放</span>
+          <button id="scrollToCurrentBtn" type="button" class="text-xs font-bold text-orange-700 hover:text-orange-800 px-2.5 py-1 rounded-lg bg-white border border-orange-200 active:scale-95 transition">
+            定位目前曲目
+          </button>
+        </div>
+        <div id="playlistList" class="max-h-96 overflow-y-auto playlist-scroll divide-y divide-orange-100/70">
+          <!-- Dynamically rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer Tip -->
+    <footer class="text-center text-xs text-slate-400 px-4 pt-1 pb-4 leading-relaxed">
+      支援手機鎖屏、藍牙耳機與車用音響控制上一首／下一首。<br />
+      康軒 Cool ABC 1 獨立快取與設定（cool_abc_1_player_v1）。
+    </footer>
+  </div>
+
+  <!-- Toast Notification (Zero alert/confirm) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 pointer-events-none z-50 bg-slate-900/95 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-xl border border-orange-500/40 transition-all duration-300 whitespace-nowrap max-w-[92vw] truncate">
+  </div>
+
+  <!-- Hidden HTML5 Audio Element -->
+  <audio id="audioPlayer" preload="metadata" playsinline></audio>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. Complete Built-in 75-Track Catalog (CA1 Verbatim)
+      ========================================================== */
+      const RAW_CATALOG = [
+        {"unit": "Introduction", "tracks": [{"no": "1", "cd": "CD1", "title": "001CA1_Intro_Track1.mp3", "time": "00:00:23", "file": "001CA1_Intro_Track1.mp3"}, {"no": "2", "cd": "CD1", "title": "002CA1_Intro_Track2.mp3", "time": "00:01:42", "file": "002CA1_Intro_Track2.mp3"}, {"no": "3", "cd": "CD1", "title": "003CA1_Intro_Track3.mp3", "time": "00:00:50", "file": "003CA1_Intro_Track3.mp3"}, {"no": "4", "cd": "CD1", "title": "004CA1_Intro_Track4.mp3", "time": "00:01:15", "file": "004CA1_Intro_Track4.mp3"}, {"no": "5", "cd": "CD1", "title": "005CA1_Intro_Track5.mp3", "time": "00:01:16", "file": "005CA1_Intro_Track5.mp3"}, {"no": "6", "cd": "CD1", "title": "006CA1_Intro_Track6.mp3", "time": "00:00:46", "file": "006CA1_Intro_Track6.mp3"}, {"no": "7", "cd": "CD1", "title": "007CA1_Intro_Track7.mp3", "time": "00:00:40", "file": "007CA1_Intro_Track7.mp3"}]},
+        {"unit": "Unit 1", "tracks": [{"no": "8", "cd": "CD1", "title": "008CA1_U1_Track8.mp3", "time": "00:03:27", "file": "008CA1_U1_Track8.mp3"}, {"no": "9", "cd": "CD1", "title": "009CA1_U1_Track9.mp3", "time": "00:02:45", "file": "009CA1_U1_Track9.mp3"}, {"no": "10", "cd": "CD1", "title": "010CA1_U1_Track10.mp3", "time": "00:00:37", "file": "010CA1_U1_Track10.mp3"}, {"no": "11", "cd": "CD1", "title": "011CA1_U1_Track11.mp3", "time": "00:01:43", "file": "011CA1_U1_Track11.mp3"}, {"no": "12", "cd": "CD1", "title": "012CA1_U1_Track12.mp3", "time": "00:00:43", "file": "012CA1_U1_Track12.mp3"}, {"no": "13", "cd": "CD1", "title": "013CA1_U1_Track13.mp3", "time": "00:00:57", "file": "013CA1_U1_Track13.mp3"}, {"no": "14", "cd": "CD1", "title": "014CA1_U1_Track14.mp3", "time": "00:00:33", "file": "014CA1_U1_Track14.mp3"}, {"no": "15", "cd": "CD1", "title": "015CA1_U1_Track15.mp3", "time": "00:01:00", "file": "015CA1_U1_Track15.mp3"}, {"no": "16", "cd": "CD1", "title": "016CA1_U1_Track16.mp3", "time": "00:00:59", "file": "016CA1_U1_Track16.mp3"}, {"no": "17", "cd": "CD1", "title": "017CA1_U1_Track17.mp3", "time": "00:00:54", "file": "017CA1_U1_Track17.mp3"}, {"no": "18", "cd": "CD1", "title": "018CA1_U1_Track18.mp3", "time": "00:00:32", "file": "018CA1_U1_Track18.mp3"}, {"no": "19", "cd": "CD1", "title": "019CA1_U1_Track19.mp3", "time": "00:00:37", "file": "019CA1_U1_Track19.mp3"}]},
+        {"unit": "Unit 2", "tracks": [{"no": "20", "cd": "CD1", "title": "020CA1_U2_Track20.mp3", "time": "00:02:48", "file": "020CA1_U2_Track20.mp3"}, {"no": "21", "cd": "CD1", "title": "021CA1_U2_Track21.mp3", "time": "00:02:18", "file": "021CA1_U2_Track21.mp3"}, {"no": "22", "cd": "CD1", "title": "022CA1_U2_Track22.mp3", "time": "00:00:42", "file": "022CA1_U2_Track22.mp3"}, {"no": "23", "cd": "CD1", "title": "023CA1_U2_Track23.mp3", "time": "00:01:41", "file": "023CA1_U2_Track23.mp3"}, {"no": "24", "cd": "CD1", "title": "024CA1_U2_Track24.mp3", "time": "00:00:43", "file": "024CA1_U2_Track24.mp3"}, {"no": "25", "cd": "CD1", "title": "025CA1_U2_Track25.mp3", "time": "00:00:46", "file": "025CA1_U2_Track25.mp3"}, {"no": "26", "cd": "CD1", "title": "026CA1_U2_Track26.mp3", "time": "00:00:37", "file": "026CA1_U2_Track26.mp3"}, {"no": "27", "cd": "CD1", "title": "027CA1_U2_Track27.mp3", "time": "00:00:55", "file": "027CA1_U2_Track27.mp3"}, {"no": "28", "cd": "CD1", "title": "028CA1_U2_Track28.mp3", "time": "00:00:55", "file": "028CA1_U2_Track28.mp3"}, {"no": "29", "cd": "CD1", "title": "029CA1_U2_Track29.mp3", "time": "00:01:01", "file": "029CA1_U2_Track29.mp3"}, {"no": "30", "cd": "CD1", "title": "030CA1_U2_Track30.mp3", "time": "00:00:50", "file": "030CA1_U2_Track30.mp3"}, {"no": "31", "cd": "CD1", "title": "031CA1_U2_Track31.mp3", "time": "00:00:30", "file": "031CA1_U2_Track31.mp3"}, {"no": "32", "cd": "CD1", "title": "032CA1_U2_Track32.mp3", "time": "00:00:44", "file": "032CA1_U2_Track32.mp3"}]},
+        {"unit": "Review 1 ", "tracks": [{"no": "33", "cd": "CD1", "title": "033CA1_R1_Track33.mp3", "time": "00:00:36", "file": "033CA1_R1_Track33.mp3"}, {"no": "34", "cd": "CD1", "title": "034CA1_R1_Track34.mp3", "time": "00:00:50", "file": "034CA1_R1_Track34.mp3"}, {"no": "35", "cd": "CD1", "title": "035CA1_R1_Track35.mp3", "time": "00:00:37", "file": "035CA1_R1_Track35.mp3"}, {"no": "36", "cd": "CD1", "title": "036CA1_R1_Track36.mp3", "time": "00:00:42", "file": "036CA1_R1_Track36.mp3"}, {"no": "37", "cd": "CD1", "title": "037CA1_R1_Track37.mp3", "time": "00:00:57", "file": "037CA1_R1_Track37.mp3"}]},
+        {"unit": "Unit 3", "tracks": [{"no": "38", "cd": "CD1", "title": "038CA1_U3_Track38.mp3", "time": "00:02:05", "file": "038CA1_U3_Track38.mp3"}, {"no": "39", "cd": "CD1", "title": "039CA1_U3_Track39.mp3", "time": "00:01:25", "file": "039CA1_U3_Track39.mp3"}, {"no": "40", "cd": "CD1", "title": "040CA1_U3_Track40.mp3", "time": "00:00:35", "file": "040CA1_U3_Track40.mp3"}, {"no": "41", "cd": "CD1", "title": "041CA1_U3_Track41.mp3", "time": "00:01:43", "file": "041CA1_U3_Track41.mp3"}, {"no": "42", "cd": "CD1", "title": "042CA1_U3_Track42.mp3", "time": "00:00:43", "file": "042CA1_U3_Track42.mp3"}, {"no": "43", "cd": "CD1", "title": "043CA1_U3_Track43.mp3", "time": "00:00:48", "file": "043CA1_U3_Track43.mp3"}, {"no": "44", "cd": "CD1", "title": "044CA1_U3_Track44.mp3", "time": "00:00:37", "file": "044CA1_U3_Track44.mp3"}, {"no": "45", "cd": "CD1", "title": "045CA1_U3_Track45.mp3", "time": "00:01:03", "file": "045CA1_U3_Track45.mp3"}, {"no": "46", "cd": "CD1", "title": "046CA1_U3_Track46.mp3", "time": "00:01:02", "file": "046CA1_U3_Track46.mp3"}, {"no": "47", "cd": "CD1", "title": "047CA1_U3_Track47.mp3", "time": "00:00:50", "file": "047CA1_U3_Track47.mp3"}, {"no": "48", "cd": "CD1", "title": "048CA1_U3_Track48.mp3", "time": "00:00:31", "file": "048CA1_U3_Track48.mp3"}, {"no": "49", "cd": "CD1", "title": "049CA1_U3_Track49.mp3", "time": "00:00:48", "file": "049CA1_U3_Track49.mp3"}]},
+        {"unit": "Unit 4", "tracks": [{"no": "50", "cd": "CD1", "title": "050CA1_U4_Track50.mp3", "time": "00:02:03", "file": "050CA1_U4_Track50.mp3"}, {"no": "51", "cd": "CD1", "title": "051CA1_U4_Track51.mp3", "time": "00:01:33", "file": "051CA1_U4_Track51.mp3"}, {"no": "52", "cd": "CD1", "title": "052CA1_U4_Track52.mp3", "time": "00:00:38", "file": "052CA1_U4_Track52.mp3"}, {"no": "53", "cd": "CD1", "title": "053CA1_U4_Track53.mp3", "time": "00:02:10", "file": "053CA1_U4_Track53.mp3"}, {"no": "54", "cd": "CD1", "title": "054CA1_U4_Track54.mp3", "time": "00:00:49", "file": "054CA1_U4_Track54.mp3"}, {"no": "55", "cd": "CD1", "title": "055CA1_U4_Track55.mp3", "time": "00:00:53", "file": "055CA1_U4_Track55.mp3"}, {"no": "56", "cd": "CD1", "title": "056CA1_U4_Track56.mp3", "time": "00:00:34", "file": "056CA1_U4_Track56.mp3"}, {"no": "57", "cd": "CD1", "title": "057CA1_U4_Track57.mp3", "time": "00:00:59", "file": "057CA1_U4_Track57.mp3"}, {"no": "58", "cd": "CD1", "title": "058CA1_U4_Track58.mp3", "time": "00:00:59", "file": "058CA1_U4_Track58.mp3"}, {"no": "59", "cd": "CD1", "title": "059CA1_U4_Track59.mp3", "time": "00:00:50", "file": "059CA1_U4_Track59.mp3"}, {"no": "60", "cd": "CD1", "title": "060CA1_U4_Track60.mp3", "time": "00:00:37", "file": "060CA1_U4_Track60.mp3"}, {"no": "61", "cd": "CD1", "title": "061CA1_U4_Track61.mp3", "time": "00:00:44", "file": "061CA1_U4_Track61.mp3"}]},
+        {"unit": "Review 2", "tracks": [{"no": "62", "cd": "CD1", "title": "062CA1_R2_Track62.mp3", "time": "00:00:43", "file": "062CA1_R2_Track62.mp3"}, {"no": "63", "cd": "CD1", "title": "063CA1_R2_Track63.mp3", "time": "00:00:47", "file": "063CA1_R2_Track63.mp3"}, {"no": "64", "cd": "CD1", "title": "064CA1_R2_Track64.mp3", "time": "00:00:43", "file": "064CA1_R2_Track64.mp3"}, {"no": "65", "cd": "CD1", "title": "065CA1_R2_Track65.mp3", "time": "00:00:53", "file": "065CA1_R2_Track65.mp3"}, {"no": "66", "cd": "CD1", "title": "066CA1_R2_Track66.mp3", "time": "00:00:58", "file": "066CA1_R2_Track66.mp3"}]},
+        {"unit": "Final Review ", "tracks": [{"no": "67", "cd": "CD1", "title": "067CA1_FR_Track67.mp3", "time": "00:00:59", "file": "067CA1_FR_Track67.mp3"}]},
+        {"unit": "課本附錄", "tracks": [{"no": "68", "cd": "CD1", "title": "068CA1_Appendix_Track68.mp3", "time": "00:00:41", "file": "068CA1_Appendix_Track68.mp3"}, {"no": "69", "cd": "CD1", "title": "069CA1_Appendix_Track69.mp3", "time": "00:00:42", "file": "069CA1_Appendix_Track69.mp3"}, {"no": "70", "cd": "CD1", "title": "070CA1_Appendix_Track70.mp3", "time": "00:00:40", "file": "070CA1_Appendix_Track70.mp3"}, {"no": "71", "cd": "CD1", "title": "071CA1_Appendix_Track71.mp3", "time": "00:00:48", "file": "071CA1_Appendix_Track71.mp3"}, {"no": "72", "cd": "CD1", "title": "072CA1_Appendix_Track72.mp3", "time": "00:00:52", "file": "072CA1_Appendix_Track72.mp3"}, {"no": "73", "cd": "CD1", "title": "073CA1_Appendix_Track73.mp3", "time": "00:00:44", "file": "073CA1_Appendix_Track73.mp3"}, {"no": "74", "cd": "CD1", "title": "074CA1_Appendix_Track74.mp3", "time": "00:00:44", "file": "074CA1_Appendix_Track74.mp3"}, {"no": "75", "cd": "CD1", "title": "075CA1_Appendix_Track75.mp3", "time": "00:01:03", "file": "075CA1_Appendix_Track75.mp3"}]}
+      ];
+
+      // Normalize unit display names (trim trailing spaces while preserving exact track objects)
+      const AUDIO_CATALOG = RAW_CATALOG.map(group => ({
+        unit: group.unit.trim(),
+        tracks: group.tracks.map(t => ({
+          ...t,
+          unit: group.unit.trim(),
+          paddedNo: String(t.no).padStart(3, '0'),
+          friendlyTitle: extractFriendlyTitle(t.file, t.no)
+        }))
+      }));
+
+      const ALL_TRACKS = AUDIO_CATALOG.flatMap(g => g.tracks);
+      const TRACK_BY_FILE = new Map(ALL_TRACKS.map(t => [t.file.toLowerCase(), t]));
+      const TRACK_BY_PREFIX = new Map(ALL_TRACKS.map(t => [t.paddedNo, t]));
+
+      /* =========================================================
+         2. Constants & Storage Keys
+      ========================================================== */
+      const STORAGE_KEY = 'cool_abc_1_player_v1';
+      const DB_NAME = 'CoolABC1_AudioDB';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'tracks';
+
+      const REPEAT_OPTIONS = [
+        { value: 1, label: '播 1 遍' },
+        { value: 2, label: '播 2 遍' },
+        { value: 3, label: '播 3 遍' },
+        { value: Infinity, label: '單曲無限循環' }
+      ];
+      const SPEED_OPTIONS = [0.8, 0.9, 1.0, 1.15];
+      const GAP_OPTIONS = [
+        { value: 0, label: '無停頓' },
+        { value: 1.5, label: '1.5 秒' },
+        { value: 3, label: '3 秒' }
+      ];
+      const TIMER_OPTIONS = [0, 10, 15, 30, 45];
+
+      const MIDTERM_UNITS = ['Introduction', 'Unit 1', 'Unit 2', 'Review 1'];
+      const FINAL_UNITS = ['Unit 3', 'Unit 4', 'Review 2', 'Final Review', '課本附錄'];
+
+      /* =========================================================
+         3. Application State
+      ========================================================== */
+      let state = {
+        selectedUnits: ['Unit 1', 'Unit 2'],
+        repeatIndex: 0,
+        shuffle: false,
+        speedIndex: 2,        // 1.0x
+        gapIndex: 0,          // 0s
+        timerOptionIndex: 0,  // 0 = 關閉
+        proxyUrl: '',
+        sourceExpanded: true,
+        playlistExpanded: true
+      };
+
+      let cachedFilesSet = new Set(); // Set of exact `file` strings stored in IndexedDB
+      let activeObjectUrl = null;     // Current Blob URL to revoke before loading next
+      let activeQueue = [];
+      let currentIndex = 0;
+      let currentRepeatCount = 1;
+      let isPlaying = false;
+      let isSeeking = false;
+
+      let gapTimerId = null;
+      let gapCountdownIntervalId = null;
+      let autoSkipTimerId = null;
+      let sleepIntervalId = null;
+      let sleepEndTime = null;
+      let toastTimerId = null;
+
+      /* =========================================================
+         4. DOM References
+      ========================================================== */
+      const audio = document.getElementById('audioPlayer');
+      const nowUnitBadge = document.getElementById('nowUnitBadge');
+      const nowSourceBadge = document.getElementById('nowSourceBadge');
+      const repeatProgressBadge = document.getElementById('repeatProgressBadge');
+      const gapStatusBadge = document.getElementById('gapStatusBadge');
+      const nowTrackTitle = document.getElementById('nowTrackTitle');
+      const nowTrackSub = document.getElementById('nowTrackSub');
+      const loadingIndicator = document.getElementById('loadingIndicator');
+
+      const statusBanner = document.getElementById('statusBanner');
+      const statusBannerMsg = document.getElementById('statusBannerMsg');
+      const bannerActionBtn = document.getElementById('bannerActionBtn');
+
+      const progressSlider = document.getElementById('progressSlider');
+      const currentTimeLabel = document.getElementById('currentTimeLabel');
+      const totalTimeLabel = document.getElementById('totalTimeLabel');
+
+      const prevBtn = document.getElementById('prevBtn');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+      const nextBtn = document.getElementById('nextBtn');
+
+      const repeatBtn = document.getElementById('repeatBtn');
+      const repeatBtnText = document.getElementById('repeatBtnText');
+      const orderBtn = document.getElementById('orderBtn');
+      const orderBtnIcon = document.getElementById('orderBtnIcon');
+      const orderBtnText = document.getElementById('orderBtnText');
+      const speedBtn = document.getElementById('speedBtn');
+      const speedBtnText = document.getElementById('speedBtnText');
+      const gapBtn = document.getElementById('gapBtn');
+      const gapBtnText = document.getElementById('gapBtnText');
+      const timerBtn = document.getElementById('timerBtn');
+      const timerBtnText = document.getElementById('timerBtnText');
+      const headerTimerBadge = document.getElementById('headerTimerBadge');
+      const headerTimerText = document.getElementById('headerTimerText');
+
+      // Source Setup DOM
+      const sourceSetupCard = document.getElementById('sourceSetupCard');
+      const sourceToggleBtn = document.getElementById('sourceToggleBtn');
+      const sourceChevron = document.getElementById('sourceChevron');
+      const sourceSetupBody = document.getElementById('sourceSetupBody');
+      const cachedCountBadge = document.getElementById('cachedCountBadge');
+      const importFilesBtn = document.getElementById('importFilesBtn');
+      const importFolderBtn = document.getElementById('importFolderBtn');
+      const fileInputMultiple = document.getElementById('fileInputMultiple');
+      const fileInputDirectory = document.getElementById('fileInputDirectory');
+      const importProgressWrap = document.getElementById('importProgressWrap');
+      const importProgressText = document.getElementById('importProgressText');
+      const importProgressPct = document.getElementById('importProgressPct');
+      const importProgressBar = document.getElementById('importProgressBar');
+      const cacheStatusHint = document.getElementById('cacheStatusHint');
+      const clearCacheBtn = document.getElementById('clearCacheBtn');
+      const proxyUrlInput = document.getElementById('proxyUrlInput');
+      const saveProxyBtn = document.getElementById('saveProxyBtn');
+
+      // Unit & Playlist DOM
+      const selectedUnitsSummary = document.getElementById('selectedUnitsSummary');
+      const presetAllBtn = document.getElementById('presetAllBtn');
+      const presetMidtermBtn = document.getElementById('presetMidtermBtn');
+      const presetFinalBtn = document.getElementById('presetFinalBtn');
+      const presetClearBtn = document.getElementById('presetClearBtn');
+      const unitGrid = document.getElementById('unitGrid');
+
+      const playlistToggleBtn = document.getElementById('playlistToggleBtn');
+      const playlistChevron = document.getElementById('playlistChevron');
+      const playlistCountBadge = document.getElementById('playlistCountBadge');
+      const playlistBody = document.getElementById('playlistBody');
+      const playlistList = document.getElementById('playlistList');
+      const scrollToCurrentBtn = document.getElementById('scrollToCurrentBtn');
+      const toastEl = document.getElementById('toast');
+
+      /* =========================================================
+         5. Helpers
+      ========================================================== */
+      function extractFriendlyTitle(filename, no) {
+        const m = filename.match(/(Track\d+)\.mp3$/i);
+        if (m) {
+          return m[1].replace(/Track(\d+)/i, 'Track $1');
+        }
+        return `Track ${no}`;
+      }
+
+      function formatCatalogDuration(timeStr) {
+        if (!timeStr) return '00:00';
+        const parts = timeStr.split(':');
+        if (parts.length === 3 && parts[0] === '00') {
+          return `${parts[1]}:${parts[2]}`;
+        }
+        return timeStr;
+      }
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '00:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('translate-y-20', 'opacity-0');
+        toastEl.classList.add('translate-y-0', 'opacity-100');
+        if (toastTimerId) clearTimeout(toastTimerId);
+        toastTimerId = setTimeout(() => {
+          toastEl.classList.remove('translate-y-0', 'opacity-100');
+          toastEl.classList.add('translate-y-20', 'opacity-0');
+        }, 2400);
+      }
+
+      function setLoading(loading) {
+        if (loading) {
+          loadingIndicator.classList.remove('hidden');
+          loadingIndicator.classList.add('flex');
+        } else {
+          loadingIndicator.classList.add('hidden');
+          loadingIndicator.classList.remove('flex');
+        }
+      }
+
+      function clearAutoSkipTimer() {
+        if (autoSkipTimerId) {
+          clearTimeout(autoSkipTimerId);
+          autoSkipTimerId = null;
+        }
+      }
+
+      function showStatusBanner(msg, btnText, onAction) {
+        statusBannerMsg.textContent = msg;
+        bannerActionBtn.textContent = btnText;
+        bannerActionBtn.onclick = onAction;
+        statusBanner.classList.remove('hidden');
+      }
+
+      function hideStatusBanner() {
+        clearAutoSkipTimer();
+        statusBanner.classList.add('hidden');
+      }
+
+      /* =========================================================
+         6. IndexedDB Persistence (`CoolABC1_AudioDB`)
+      ========================================================== */
+      function openAudioDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB not supported'));
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: 'file' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function getAllCachedKeys() {
+        try {
+          const db = await openAudioDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.getAllKeys();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (e) {
+          return [];
+        }
+      }
+
+      async function saveTrackBlobToDB(fileKey, blob) {
+        const db = await openAudioDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.put({ file: fileKey, blob: blob, updatedAt: Date.now() });
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function getTrackBlobFromDB(fileKey) {
+        try {
+          const db = await openAudioDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.get(fileKey);
+            req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function clearAllCachedBlobs() {
+        const db = await openAudioDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.clear();
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function matchUploadedFileToTrack(uploadedFile) {
+        const baseName = uploadedFile.name.split('/').pop().trim();
+        // 1) Exact filename match (case-insensitive)
+        const exact = TRACK_BY_FILE.get(baseName.toLowerCase());
+        if (exact) return exact;
+
+        // 2) Fallback: 3-digit track prefix (001..075)
+        const prefixMatch = baseName.match(/^(\d{3})/);
+        if (prefixMatch) {
+          return TRACK_BY_PREFIX.get(prefixMatch[1]) || null;
+        }
+        return null;
+      }
+
+      async function handleImportedFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+
+        const matchedPairs = [];
+        files.forEach(f => {
+          const track = matchUploadedFileToTrack(f);
+          if (track) {
+            matchedPairs.push({ track, fileObj: f });
+          }
+        });
+
+        if (matchedPairs.length === 0) {
+          showToast('⚠️ 找不到符合 001～075 編號的 Cool ABC 1 音檔');
+          return;
+        }
+
+        importProgressWrap.classList.remove('hidden');
+        let savedCount = 0;
+
+        for (let i = 0; i < matchedPairs.length; i++) {
+          const { track, fileObj } = matchedPairs[i];
+          try {
+            await saveTrackBlobToDB(track.file, fileObj);
+            cachedFilesSet.add(track.file);
+            savedCount++;
+          } catch (e) {
+            // Continue saving remaining tracks
+          }
+          const pct = Math.round(((i + 1) / matchedPairs.length) * 100);
+          importProgressText.textContent = `正在儲存至離線快取 (${i + 1}/${matchedPairs.length})...`;
+          importProgressPct.textContent = `${pct}%`;
+          importProgressBar.style.width = `${pct}%`;
+        }
+
+        setTimeout(() => {
+          importProgressWrap.classList.add('hidden');
+        }, 900);
+
+        updateCacheUI();
+        renderUnitGrid();
+        renderPlaylist();
+        updateNowPlayingUI();
+        hideStatusBanner();
+
+        showToast(`✅ 成功快取 ${savedCount} 軌音檔！目前共 ${cachedFilesSet.size} / 75 軌`);
+
+        // If all 75 tracks are now cached, collapse source card automatically
+        if (cachedFilesSet.size >= ALL_TRACKS.length) {
+          setSourceExpanded(false);
+        }
+
+        // If currently parked on an unplayed track in queue, load it cleanly
+        if (activeQueue.length > 0 && !audio.getAttribute('src')) {
+          loadTrack(currentIndex, false);
+        }
+      }
+
+      function updateCacheUI() {
+        const count = cachedFilesSet.size;
+        cachedCountBadge.textContent = `已快取 ${count} / 75 軌`;
+        if (count > 0) {
+          cachedCountBadge.classList.remove('bg-orange-100', 'text-orange-800', 'border-orange-200');
+          cachedCountBadge.classList.add('bg-emerald-100', 'text-emerald-800', 'border-emerald-300');
+          clearCacheBtn.classList.remove('hidden');
+          cacheStatusHint.textContent = count === 75
+            ? '🎉 全冊 75 軌皆已離線快取完成，隨時可免網路播放！'
+            : `已離線保存 ${count} 軌，可隨時補選其餘音檔。`;
+        } else {
+          cachedCountBadge.classList.remove('bg-emerald-100', 'text-emerald-800', 'border-emerald-300');
+          cachedCountBadge.classList.add('bg-orange-100', 'text-orange-800', 'border-orange-200');
+          clearCacheBtn.classList.add('hidden');
+          cacheStatusHint.textContent = '支援檔名完全比對或前三碼編號（001～075）自動配對';
+        }
+      }
+
+      /* =========================================================
+         7. LocalStorage Preferences (`cool_abc_1_player_v1`)
+      ========================================================== */
+      function loadPreferences() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (Array.isArray(saved.selectedUnits)) {
+            const valid = new Set(AUDIO_CATALOG.map(u => u.unit));
+            state.selectedUnits = saved.selectedUnits.filter(u => valid.has(u));
+          }
+          if (typeof saved.repeatIndex === 'number' && REPEAT_OPTIONS[saved.repeatIndex]) state.repeatIndex = saved.repeatIndex;
+          if (typeof saved.shuffle === 'boolean') state.shuffle = saved.shuffle;
+          if (typeof saved.speedIndex === 'number' && SPEED_OPTIONS[saved.speedIndex]) state.speedIndex = saved.speedIndex;
+          if (typeof saved.gapIndex === 'number' && GAP_OPTIONS[saved.gapIndex]) state.gapIndex = saved.gapIndex;
+          if (typeof saved.proxyUrl === 'string') state.proxyUrl = saved.proxyUrl;
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function savePreferences() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            selectedUnits: state.selectedUnits,
+            repeatIndex: state.repeatIndex,
+            shuffle: state.shuffle,
+            speedIndex: state.speedIndex,
+            gapIndex: state.gapIndex,
+            proxyUrl: state.proxyUrl
+          }));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      /* =========================================================
+         8. Queue Management
+      ========================================================== */
+      function rebuildQueue(preserveCurrentTrack) {
+        const prevFile = (preserveCurrentTrack && activeQueue[currentIndex]) ? activeQueue[currentIndex].file : null;
+        const selectedSet = new Set(state.selectedUnits);
+        const nextQueue = [];
+
+        AUDIO_CATALOG.forEach(group => {
+          if (!selectedSet.has(group.unit)) return;
+          group.tracks.forEach((track, idx) => {
+            nextQueue.push({
+              ...track,
+              unitTrackNum: idx + 1,
+              unitTrackTotal: group.tracks.length
+            });
+          });
+        });
+
+        activeQueue = nextQueue;
+
+        if (activeQueue.length === 0) {
+          clearGapTimer();
+          hideStatusBanner();
+          audio.pause();
+          revokeActiveObjectUrl();
+          audio.removeAttribute('src');
+          isPlaying = false;
+          currentIndex = 0;
+          currentRepeatCount = 1;
+          updatePlaybackButtons();
+          updateNowPlayingUI();
+          renderPlaylist();
+          return;
+        }
+
+        if (prevFile) {
+          const foundIdx = activeQueue.findIndex(t => t.file === prevFile);
+          if (foundIdx !== -1) {
+            currentIndex = foundIdx;
+            updateNowPlayingUI();
+            renderPlaylist();
+            return;
+          }
+        }
+
+        currentIndex = 0;
+        currentRepeatCount = 1;
+        loadTrack(currentIndex, isPlaying);
+        renderPlaylist();
+      }
+
+      /* =========================================================
+         9. Audio Playback Engine (IndexedDB Blob + Proxy Fallback)
+      ========================================================== */
+      function revokeActiveObjectUrl() {
+        if (activeObjectUrl) {
+          URL.revokeObjectURL(activeObjectUrl);
+          activeObjectUrl = null;
+        }
+      }
+
+      function clearGapTimer() {
+        if (gapTimerId) {
+          clearTimeout(gapTimerId);
+          gapTimerId = null;
+        }
+        if (gapCountdownIntervalId) {
+          clearInterval(gapCountdownIntervalId);
+          gapCountdownIntervalId = null;
+        }
+        gapStatusBadge.classList.add('hidden');
+      }
+
+      function applyPlaybackSpeed() {
+        const rate = SPEED_OPTIONS[state.speedIndex];
+        try {
+          audio.playbackRate = rate;
+        } catch (e) {
+          // Ignore unsupported rate
+        }
+      }
+
+      function buildProxyStreamUrl(track) {
+        const baseProxy = state.proxyUrl.trim().replace(/\/+$/, '');
+        if (!baseProxy) return null;
+        const rawKnshUrl = `https://listeningdata.knsh.com.tw/cd_online/mp3data/V1/CA1/${track.cd}/${track.file}`;
+        return `${baseProxy}?url=${encodeURIComponent(rawKnshUrl)}`;
+      }
+
+      function findNextPlayableIndex(fromIdx) {
+        if (activeQueue.length <= 1) return -1;
+        const hasProxy = Boolean(state.proxyUrl.trim());
+        if (hasProxy) return (fromIdx + 1) % activeQueue.length;
+
+        for (let offset = 1; offset < activeQueue.length; offset++) {
+          const candidateIdx = (fromIdx + offset) % activeQueue.length;
+          if (cachedFilesSet.has(activeQueue[candidateIdx].file)) {
+            return candidateIdx;
+          }
+        }
+        return -1;
+      }
+
+      async function loadTrack(index, autoPlay) {
+        clearGapTimer();
+        hideStatusBanner();
+
+        if (!activeQueue.length) {
+          updateNowPlayingUI();
+          return;
+        }
+
+        currentIndex = ((index % activeQueue.length) + activeQueue.length) % activeQueue.length;
+        const track = activeQueue[currentIndex];
+
+        progressSlider.value = 0;
+        currentTimeLabel.textContent = '00:00';
+        totalTimeLabel.textContent = formatCatalogDuration(track.time);
+
+        updateNowPlayingUI();
+        updateMediaSession(track);
+        renderPlaylist();
+
+        setLoading(true);
+        const blob = await getTrackBlobFromDB(track.file);
+
+        // Guard against rapid skipping while awaiting IndexedDB
+        if (!activeQueue[currentIndex] || activeQueue[currentIndex].file !== track.file) {
+          return;
+        }
+
+        let playableSrc = null;
+        if (blob) {
+          revokeActiveObjectUrl();
+          activeObjectUrl = URL.createObjectURL(blob);
+          playableSrc = activeObjectUrl;
+        } else {
+          const proxySrc = buildProxyStreamUrl(track);
+          if (proxySrc) {
+            revokeActiveObjectUrl();
+            playableSrc = proxySrc;
+          }
+        }
+
+        if (!playableSrc) {
+          setLoading(false);
+          audio.pause();
+          audio.removeAttribute('src');
+          isPlaying = false;
+          updatePlaybackButtons();
+
+          const nextAvailableIdx = findNextPlayableIndex(currentIndex);
+          if (autoPlay && nextAvailableIdx !== -1) {
+            showStatusBanner(
+              `#${track.paddedNo} 尚未匯入，2 秒後自動跳至已快取音軌...`,
+              '立即跳下一首',
+              () => loadTrack(nextAvailableIdx, true)
+            );
+            autoSkipTimerId = setTimeout(() => {
+              loadTrack(nextAvailableIdx, true);
+            }, 2000);
+          } else {
+            showStatusBanner(
+              `#${track.paddedNo} (${track.file}) 尚未匯入，請先點右側按鈕選取 MP3 檔案。`,
+              '選取 MP3 檔案',
+              () => {
+                setSourceExpanded(true);
+                fileInputMultiple.click();
+              }
+            );
+          }
+          return;
+        }
+
+        audio.src = playableSrc;
+        audio.load();
+        applyPlaybackSpeed();
+
+        if (autoPlay) {
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(() => {
+              isPlaying = true;
+              applyPlaybackSpeed();
+              updatePlaybackButtons();
+            }).catch(() => {
+              isPlaying = false;
+              setLoading(false);
+              updatePlaybackButtons();
+            });
+          }
+        } else {
+          setLoading(false);
+          isPlaying = false;
+          updatePlaybackButtons();
+        }
+      }
+
+      function togglePlayPause() {
+        if (!activeQueue.length) {
+          showToast('請先在下方勾選至少一個單元喔！');
+          return;
+        }
+
+        clearGapTimer();
+
+        if (isPlaying && !audio.paused) {
+          audio.pause();
+          isPlaying = false;
+          updatePlaybackButtons();
+          return;
+        }
+
+        if (!audio.getAttribute('src')) {
+          loadTrack(currentIndex, true);
+          return;
+        }
+
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            isPlaying = true;
+            applyPlaybackSpeed();
+            updatePlaybackButtons();
+          }).catch(() => {
+            isPlaying = false;
+            updatePlaybackButtons();
+            loadTrack(currentIndex, true);
+          });
+        }
+      }
+
+      function getNextIndex() {
+        if (activeQueue.length <= 1) return 0;
+        if (state.shuffle) {
+          let nextIdx = currentIndex;
+          while (nextIdx === currentIndex) {
+            nextIdx = Math.floor(Math.random() * activeQueue.length);
+          }
+          return nextIdx;
+        }
+        return (currentIndex + 1) % activeQueue.length;
+      }
+
+      function playNextTrack(autoPlay = true) {
+        if (!activeQueue.length) return;
+        currentRepeatCount = 1;
+        loadTrack(getNextIndex(), autoPlay);
+      }
+
+      function playPrevTrack(autoPlay = true) {
+        if (!activeQueue.length) return;
+        if (audio.currentTime > 3) {
+          audio.currentTime = 0;
+          if (autoPlay && audio.paused) audio.play().catch(() => {});
+          return;
+        }
+        currentRepeatCount = 1;
+        const prevIdx = (currentIndex - 1 + activeQueue.length) % activeQueue.length;
+        loadTrack(prevIdx, autoPlay);
+      }
+
+      function handleTrackEnded() {
+        if (!activeQueue.length) return;
+        const repeatTarget = REPEAT_OPTIONS[state.repeatIndex].value;
+        const gapSec = GAP_OPTIONS[state.gapIndex].value;
+        const shouldRepeatSame = (repeatTarget === Infinity) || (currentRepeatCount < repeatTarget);
+
+        const proceed = () => {
+          clearGapTimer();
+          if (!isPlaying) return;
+
+          if (shouldRepeatSame) {
+            if (repeatTarget !== Infinity) currentRepeatCount++;
+            updateNowPlayingUI();
+            audio.currentTime = 0;
+            applyPlaybackSpeed();
+            audio.play().catch(() => {
+              isPlaying = false;
+              updatePlaybackButtons();
+            });
+          } else {
+            currentRepeatCount = 1;
+            loadTrack(getNextIndex(), true);
+          }
+        };
+
+        if (gapSec > 0) {
+          const gapEndTime = Date.now() + gapSec * 1000;
+          const updateCountdown = () => {
+            const left = Math.max(0, (gapEndTime - Date.now()) / 1000);
+            gapStatusBadge.textContent = `停頓 ${left.toFixed(1)}s...`;
+          };
+          updateCountdown();
+          gapStatusBadge.classList.remove('hidden');
+          gapCountdownIntervalId = setInterval(updateCountdown, 100);
+          gapTimerId = setTimeout(proceed, gapSec * 1000);
+        } else {
+          proceed();
+        }
+      }
+
+      /* =========================================================
+         10. Sleep Timer Logic
+      ========================================================== */
+      function clearSleepTimer() {
+        if (sleepIntervalId) {
+          clearInterval(sleepIntervalId);
+          sleepIntervalId = null;
+        }
+        sleepEndTime = null;
+        headerTimerBadge.classList.add('hidden');
+        headerTimerBadge.classList.remove('flex');
+      }
+
+      function updateSleepTimerDisplay() {
+        if (!sleepEndTime) {
+          timerBtnText.textContent = '定時關閉：關閉';
+          timerBtn.classList.remove('bg-orange-900', 'border-orange-900', 'text-amber-200');
+          timerBtn.classList.add('bg-slate-50', 'border-slate-200', 'text-slate-700');
+          headerTimerBadge.classList.add('hidden');
+          headerTimerBadge.classList.remove('flex');
+          return;
+        }
+
+        const remainingSec = Math.max(0, Math.ceil((sleepEndTime - Date.now()) / 1000));
+        if (remainingSec <= 0) {
+          clearSleepTimer();
+          state.timerOptionIndex = 0;
+          clearGapTimer();
+          hideStatusBanner();
+          audio.pause();
+          isPlaying = false;
+          updatePlaybackButtons();
+          updateSleepTimerDisplay();
+          showToast('🌙 睡前定時時間到，已自動暫停播放！');
+          return;
+        }
+
+        const formatted = formatTime(remainingSec);
+        timerBtnText.textContent = `定時關閉：${formatted}`;
+        timerBtn.classList.remove('bg-slate-50', 'border-slate-200', 'text-slate-700');
+        timerBtn.classList.add('bg-orange-900', 'border-orange-900', 'text-amber-200');
+        headerTimerText.textContent = formatted;
+        headerTimerBadge.classList.remove('hidden');
+        headerTimerBadge.classList.add('flex');
+      }
+
+      function cycleSleepTimer() {
+        state.timerOptionIndex = (state.timerOptionIndex + 1) % TIMER_OPTIONS.length;
+        const mins = TIMER_OPTIONS[state.timerOptionIndex];
+        clearSleepTimer();
+
+        if (mins > 0) {
+          sleepEndTime = Date.now() + mins * 60 * 1000;
+          sleepIntervalId = setInterval(updateSleepTimerDisplay, 500);
+          showToast(`🌙 已設定 ${mins} 分鐘後自動暫停`);
+        } else {
+          showToast('定時關閉：已關閉');
+        }
+        updateSleepTimerDisplay();
+      }
+
+      /* =========================================================
+         11. Media Session API (Lock Screen / Bluetooth / CarPlay)
+      ========================================================== */
+      function updateMediaSession(track) {
+        if (!('mediaSession' in navigator) || !track) return;
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: `#${track.paddedNo} ${track.friendlyTitle}`,
+            artist: '康軒國小英語 Cool ABC 1',
+            album: `${track.unit} · CA1`
+          });
+
+          navigator.mediaSession.setActionHandler('play', () => {
+            if (audio.paused) togglePlayPause();
+          });
+          navigator.mediaSession.setActionHandler('pause', () => {
+            if (!audio.paused) togglePlayPause();
+          });
+          navigator.mediaSession.setActionHandler('previoustrack', () => {
+            playPrevTrack(true);
+          });
+          navigator.mediaSession.setActionHandler('nexttrack', () => {
+            playNextTrack(true);
+          });
+          navigator.mediaSession.setActionHandler('seekto', (details) => {
+            if (details.seekTime !== undefined && Number.isFinite(audio.duration)) {
+              audio.currentTime = details.seekTime;
+            }
+          });
+        } catch (e) {
+          // Ignore partial browser support
+        }
+      }
+
+      /* =========================================================
+         12. UI Rendering & Toggles
+      ========================================================== */
+      function setSourceExpanded(expanded) {
+        state.sourceExpanded = expanded;
+        sourceSetupBody.classList.toggle('hidden', !expanded);
+        sourceChevron.classList.toggle('rotate-180', expanded);
+      }
+
+      function updatePlaybackButtons() {
+        if (isPlaying) {
+          playIcon.classList.add('hidden');
+          pauseIcon.classList.remove('hidden');
+          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+        } else {
+          playIcon.classList.remove('hidden');
+          pauseIcon.classList.add('hidden');
+          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+        }
+      }
+
+      function styleControlPill(btn, active) {
+        if (active) {
+          btn.classList.remove('bg-slate-50', 'border-slate-200', 'text-slate-700');
+          btn.classList.add('bg-orange-50', 'border-orange-400', 'text-orange-800');
+        } else {
+          btn.classList.remove('bg-orange-50', 'border-orange-400', 'text-orange-800');
+          btn.classList.add('bg-slate-50', 'border-slate-200', 'text-slate-700');
+        }
+      }
+
+      function updateControlPillsUI() {
+        const rep = REPEAT_OPTIONS[state.repeatIndex];
+        repeatBtnText.textContent = rep.label;
+        styleControlPill(repeatBtn, rep.value !== 1);
+
+        orderBtnIcon.textContent = state.shuffle ? '🔀' : '➡️';
+        orderBtnText.textContent = state.shuffle ? '隨機洗耳朵' : '順序循環';
+        styleControlPill(orderBtn, state.shuffle);
+
+        const spd = SPEED_OPTIONS[state.speedIndex];
+        speedBtnText.textContent = `語速 ${spd}x`;
+        styleControlPill(speedBtn, spd !== 1.0);
+
+        const gap = GAP_OPTIONS[state.gapIndex];
+        gapBtnText.textContent = gap.value === 0 ? '無停頓' : `停頓 ${gap.label}`;
+        styleControlPill(gapBtn, gap.value > 0);
+      }
+
+      function updateNowPlayingUI() {
+        if (!activeQueue.length) {
+          nowUnitBadge.textContent = '尚未選擇單元';
+          nowSourceBadge.textContent = '待選範圍';
+          nowSourceBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200';
+          nowTrackTitle.textContent = '請從下方勾選洗耳朵單元';
+          nowTrackSub.textContent = '目前待播清單為空';
+          repeatProgressBadge.classList.add('hidden');
+          setLoading(false);
+          return;
+        }
+
+        const track = activeQueue[currentIndex];
+        const isCached = cachedFilesSet.has(track.file);
+        const hasProxy = Boolean(state.proxyUrl.trim());
+
+        nowUnitBadge.textContent = track.unit;
+        nowTrackTitle.textContent = `#${track.paddedNo} · ${track.friendlyTitle}`;
+        nowTrackSub.textContent = `${track.file} · 待播第 ${currentIndex + 1} / ${activeQueue.length} 首`;
+
+        if (isCached) {
+          nowSourceBadge.textContent = '✓ 離線快取';
+          nowSourceBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else if (hasProxy) {
+          nowSourceBadge.textContent = '🌐 代理串流';
+          nowSourceBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200';
+        } else {
+          nowSourceBadge.textContent = '未匯入';
+          nowSourceBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200';
+        }
+
+        const repVal = REPEAT_OPTIONS[state.repeatIndex].value;
+        if (repVal === Infinity) {
+          repeatProgressBadge.textContent = '單曲無限循環';
+          repeatProgressBadge.classList.remove('hidden');
+        } else if (repVal > 1) {
+          repeatProgressBadge.textContent = `第 ${currentRepeatCount}/${repVal} 遍`;
+          repeatProgressBadge.classList.remove('hidden');
+        } else {
+          repeatProgressBadge.classList.add('hidden');
+        }
+      }
+
+      function renderUnitGrid() {
+        const selectedSet = new Set(state.selectedUnits);
+        selectedUnitsSummary.textContent = `已選 ${state.selectedUnits.length} 單元`;
+
+        unitGrid.innerHTML = AUDIO_CATALOG.map(group => {
+          const isSelected = selectedSet.has(group.unit);
+          const totalCount = group.tracks.length;
+          const cachedInUnit = group.tracks.filter(t => cachedFilesSet.has(t.file)).length;
+
+          const baseClasses = isSelected
+            ? 'bg-gradient-to-br from-orange-50 to-amber-50 border-orange-500 text-orange-950 shadow-sm shadow-orange-500/10'
+            : 'bg-slate-50/70 border-slate-200 text-slate-700 hover:bg-orange-50/40';
+
+          return `
+            <button
+              type="button"
+              data-unit="${group.unit}"
+              class="unit-chip relative flex flex-col items-start justify-between p-3 rounded-2xl border-2 text-left transition active:scale-[0.97] ${baseClasses}"
+            >
+              <div class="w-full flex items-center justify-between gap-1 mb-1">
+                <span class="text-sm font-extrabold truncate">${group.unit}</span>
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black shrink-0 ${isSelected ? 'bg-orange-600 text-white' : 'bg-slate-200/80 text-transparent'}">
+                  ✓
+                </span>
+              </div>
+              <div class="w-full flex items-center justify-between text-[11px] font-semibold ${isSelected ? 'text-orange-700' : 'text-slate-400'}">
+                <span>${totalCount} 軌</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${cachedInUnit === totalCount ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200/70 text-slate-600'}">
+                  快取 ${cachedInUnit}/${totalCount}
+                </span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        unitGrid.querySelectorAll('.unit-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const unitName = btn.getAttribute('data-unit');
+            const idx = state.selectedUnits.indexOf(unitName);
+            if (idx === -1) {
+              state.selectedUnits.push(unitName);
+            } else {
+              state.selectedUnits.splice(idx, 1);
+            }
+            savePreferences();
+            renderUnitGrid();
+            rebuildQueue(true);
+          });
+        });
+      }
+
+      function renderPlaylist() {
+        playlistCountBadge.textContent = `${activeQueue.length} 首`;
+
+        if (!activeQueue.length) {
+          playlistList.innerHTML = `
+            <div class="py-10 text-center text-sm text-slate-400 font-medium">
+              目前沒有音軌，請先勾選上方單元
+            </div>
+          `;
+          return;
+        }
+
+        const hasProxy = Boolean(state.proxyUrl.trim());
+
+        playlistList.innerHTML = activeQueue.map((track, idx) => {
+          const isCurrent = idx === currentIndex;
+          const isCached = cachedFilesSet.has(track.file);
+          const durText = formatCatalogDuration(track.time);
+
+          let statusBadgeHtml = '';
+          if (isCached) {
+            statusBadgeHtml = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">✓ 已快取</span>`;
+          } else if (hasProxy) {
+            statusBadgeHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">串流</span>`;
+          } else {
+            statusBadgeHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-400">未匯入</span>`;
+          }
+
+          return `
+            <button
+              type="button"
+              data-track-idx="${idx}"
+              id="playlist-item-${idx}"
+              class="playlist-item w-full flex items-center justify-between gap-2.5 px-4 py-3 text-left transition ${isCurrent ? 'bg-orange-50/90 text-orange-950' : 'hover:bg-orange-50/40 text-slate-700'}"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 text-center text-xs font-extrabold tabular-nums shrink-0 ${isCurrent ? 'text-orange-600' : 'text-slate-400'}">
+                  ${isCurrent ? '▶' : '#' + track.paddedNo}
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold truncate">
+                    ${track.unit} · ${track.friendlyTitle}
+                  </div>
+                  <div class="text-[11px] font-medium truncate ${isCurrent ? 'text-orange-700/80' : 'text-slate-400'}">
+                    ${track.file}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs font-semibold tabular-nums text-slate-400">${durText}</span>
+                ${statusBadgeHtml}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        playlistList.querySelectorAll('.playlist-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-track-idx'));
+            currentRepeatCount = 1;
+            loadTrack(idx, true);
+          });
+        });
+      }
+
+      function scrollToCurrentPlaylistItem() {
+        const el = document.getElementById('playlist-item-' + currentIndex);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      /* =========================================================
+         13. Event Listeners
+      ========================================================== */
+      playPauseBtn.addEventListener('click', togglePlayPause);
+      prevBtn.addEventListener('click', () => playPrevTrack(true));
+      nextBtn.addEventListener('click', () => playNextTrack(true));
+
+      // Seek bar handling
+      progressSlider.addEventListener('input', () => {
+        isSeeking = true;
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          const previewTime = (Number(progressSlider.value) / 100) * audio.duration;
+          currentTimeLabel.textContent = formatTime(previewTime);
+        }
+      });
+
+      progressSlider.addEventListener('change', () => {
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = (Number(progressSlider.value) / 100) * audio.duration;
+        }
+        isSeeking = false;
+      });
+
+      // Ear-Washing Quick Settings
+      repeatBtn.addEventListener('click', () => {
+        state.repeatIndex = (state.repeatIndex + 1) % REPEAT_OPTIONS.length;
+        currentRepeatCount = 1;
+        savePreferences();
+        updateControlPillsUI();
+        updateNowPlayingUI();
+        showToast(`🔁 單曲重複：${REPEAT_OPTIONS[state.repeatIndex].label}`);
+      });
+
+      orderBtn.addEventListener('click', () => {
+        state.shuffle = !state.shuffle;
+        savePreferences();
+        updateControlPillsUI();
+        showToast(state.shuffle ? '🔀 已切換為隨機洗耳朵' : '➡️ 已切換為順序循環');
+      });
+
+      speedBtn.addEventListener('click', () => {
+        state.speedIndex = (state.speedIndex + 1) % SPEED_OPTIONS.length;
+        applyPlaybackSpeed();
+        savePreferences();
+        updateControlPillsUI();
+        showToast(`⚡ 播放速度：${SPEED_OPTIONS[state.speedIndex]}x`);
+      });
+
+      gapBtn.addEventListener('click', () => {
+        state.gapIndex = (state.gapIndex + 1) % GAP_OPTIONS.length;
+        savePreferences();
+        updateControlPillsUI();
+        const label = GAP_OPTIONS[state.gapIndex].label;
+        showToast(`⏱️ 曲間停頓：${label}`);
+      });
+
+      timerBtn.addEventListener('click', cycleSleepTimer);
+
+      // Audio Source Card & File Import Listeners
+      sourceToggleBtn.addEventListener('click', () => {
+        setSourceExpanded(!state.sourceExpanded);
+      });
+
+      importFilesBtn.addEventListener('click', () => {
+        fileInputMultiple.value = '';
+        fileInputMultiple.click();
+      });
+
+      importFolderBtn.addEventListener('click', () => {
+        fileInputDirectory.value = '';
+        fileInputDirectory.click();
+      });
+
+      fileInputMultiple.addEventListener('change', (e) => {
+        handleImportedFiles(e.target.files);
+      });
+
+      fileInputDirectory.addEventListener('change', (e) => {
+        handleImportedFiles(e.target.files);
+      });
+
+      clearCacheBtn.addEventListener('click', async () => {
+        try {
+          await clearAllCachedBlobs();
+          cachedFilesSet.clear();
+          revokeActiveObjectUrl();
+          audio.pause();
+          audio.removeAttribute('src');
+          isPlaying = false;
+          updatePlaybackButtons();
+          updateCacheUI();
+          renderUnitGrid();
+          renderPlaylist();
+          updateNowPlayingUI();
+          showToast('🗑️ 已清除本機離線音檔快取');
+        } catch (e) {
+          showToast('清除快取失敗，請重試');
+        }
+      });
+
+      saveProxyBtn.addEventListener('click', () => {
+        state.proxyUrl = proxyUrlInput.value.trim();
+        savePreferences();
+        renderPlaylist();
+        updateNowPlayingUI();
+        showToast(state.proxyUrl ? '✅ 已儲存自訂串流代理網址' : '已清除串流代理網址');
+        if (activeQueue.length > 0 && !audio.getAttribute('src')) {
+          loadTrack(currentIndex, false);
+        }
+      });
+
+      // Unit Presets
+      presetAllBtn.addEventListener('click', () => {
+        state.selectedUnits = AUDIO_CATALOG.map(u => u.unit);
+        savePreferences();
+        renderUnitGrid();
+        rebuildQueue(true);
+        showToast('已全選全部 9 個單元（75 軌）');
+      });
+
+      presetMidtermBtn.addEventListener('click', () => {
+        state.selectedUnits = [...MIDTERM_UNITS];
+        savePreferences();
+        renderUnitGrid();
+        rebuildQueue(true);
+        showToast('已選擇期中範圍（Intro ~ Review 1）');
+      });
+
+      presetFinalBtn.addEventListener('click', () => {
+        state.selectedUnits = [...FINAL_UNITS];
+        savePreferences();
+        renderUnitGrid();
+        rebuildQueue(true);
+        showToast('已選擇期末範圍（Unit 3 ~ 課本附錄）');
+      });
+
+      presetClearBtn.addEventListener('click', () => {
+        state.selectedUnits = [];
+        savePreferences();
+        renderUnitGrid();
+        rebuildQueue(false);
+        showToast('已清空所有單元');
+      });
+
+      // Expandable Playlist
+      playlistToggleBtn.addEventListener('click', () => {
+        state.playlistExpanded = !state.playlistExpanded;
+        playlistBody.classList.toggle('hidden', !state.playlistExpanded);
+        playlistChevron.classList.toggle('rotate-180', state.playlistExpanded);
+        if (state.playlistExpanded) {
+          setTimeout(scrollToCurrentPlaylistItem, 80);
+        }
+      });
+
+      scrollToCurrentBtn.addEventListener('click', scrollToCurrentPlaylistItem);
+
+      /* =========================================================
+         14. HTML5 Audio Events
+      ========================================================== */
+      audio.addEventListener('waiting', () => setLoading(true));
+      audio.addEventListener('loadstart', () => setLoading(true));
+
+      audio.addEventListener('canplay', () => {
+        setLoading(false);
+        applyPlaybackSpeed();
+      });
+
+      audio.addEventListener('loadedmetadata', () => {
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          totalTimeLabel.textContent = formatTime(audio.duration);
+        }
+        applyPlaybackSpeed();
+      });
+
+      audio.addEventListener('playing', () => {
+        setLoading(false);
+        hideStatusBanner();
+        isPlaying = true;
+        applyPlaybackSpeed();
+        updatePlaybackButtons();
+      });
+
+      audio.addEventListener('pause', () => {
+        if (!audio.ended && !gapTimerId) {
+          isPlaying = false;
+          updatePlaybackButtons();
+        }
+      });
+
+      audio.addEventListener('timeupdate', () => {
+        if (isSeeking || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+        const pct = (audio.currentTime / audio.duration) * 100;
+        progressSlider.value = pct;
+        currentTimeLabel.textContent = formatTime(audio.currentTime);
+        totalTimeLabel.textContent = formatTime(audio.duration);
+      });
+
+      audio.addEventListener('ended', handleTrackEnded);
+
+      audio.addEventListener('error', () => {
+        setLoading(false);
+        const wasPlaying = isPlaying;
+        isPlaying = false;
+        updatePlaybackButtons();
+
+        if (activeQueue.length > 0) {
+          const track = activeQueue[currentIndex];
+          const nextIdx = findNextPlayableIndex(currentIndex);
+          if (wasPlaying && nextIdx !== -1) {
+            showStatusBanner(
+              `#${track.paddedNo} 無法播放，2 秒後自動跳下一首...`,
+              '立即略過',
+              () => loadTrack(nextIdx, true)
+            );
+            autoSkipTimerId = setTimeout(() => loadTrack(nextIdx, true), 2000);
+          } else {
+            showStatusBanner(
+              `#${track.paddedNo} 無法播放，請重新匯入本機 MP3 或檢查代理設定。`,
+              '選取 MP3',
+              () => {
+                setSourceExpanded(true);
+                fileInputMultiple.click();
+              }
+            );
+          }
+        }
+      });
+
+      window.addEventListener('beforeunload', () => {
+        revokeActiveObjectUrl();
+      });
+
+      /* =========================================================
+         15. Initialize App
+      ========================================================== */
+      async function initApp() {
+        loadPreferences();
+        proxyUrlInput.value = state.proxyUrl;
+        updateControlPillsUI();
+        updateSleepTimerDisplay();
+
+        // Hydrate IndexedDB cache status
+        const keys = await getAllCachedKeys();
+        cachedFilesSet = new Set(keys);
+        updateCacheUI();
+
+        // Collapse source card if user already cached tracks; expand if empty
+        setSourceExpanded(cachedFilesSet.size === 0);
+
+        renderUnitGrid();
+        rebuildQueue(false);
+      }
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>
