@@ -38,15 +38,15 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 40px;
+      padding-bottom: 44px;
     }
 
-    /* 頂部孩子切換與星星列 */
+    /* 頂部固定列 */
     .top-bar {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid #e2e8f0;
       padding: 12px 16px;
@@ -89,7 +89,7 @@
     }
 
     .star-badge.pop {
-      transform: scale(1.2);
+      transform: scale(1.22);
     }
 
     .kid-switcher {
@@ -127,7 +127,6 @@
       opacity: 0.85;
     }
 
-    /* 主容器 */
     .container {
       max-width: 640px;
       margin: 0 auto;
@@ -190,6 +189,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-bottom: 12px;
     }
 
@@ -203,8 +204,19 @@
       border-radius: 999px;
     }
 
+    .shuffle-mini-btn {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
     .riddle-text {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       line-height: 1.55;
       font-weight: 700;
       color: var(--text);
@@ -226,7 +238,7 @@
       border: none;
       border-radius: 12px;
       padding: 10px 14px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -263,7 +275,7 @@
       color: #92400e;
       padding: 10px 14px;
       border-radius: 12px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       margin-bottom: 14px;
       line-height: 1.5;
     }
@@ -298,13 +310,13 @@
     }
 
     .opt-btn .opt-en {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 800;
       color: var(--text);
     }
 
     .opt-btn .opt-zh {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
     }
 
@@ -316,7 +328,7 @@
     .opt-btn.wrong {
       border-color: var(--danger);
       background: var(--danger-bg);
-      opacity: 0.7;
+      opacity: 0.68;
     }
 
     .feedback-banner {
@@ -325,7 +337,7 @@
       padding: 12px 14px;
       border-radius: 12px;
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
@@ -352,8 +364,12 @@
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 6px;
+      padding-bottom: 8px;
       margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .scene-pills::-webkit-scrollbar {
+      display: none;
     }
 
     .scene-pill {
@@ -362,7 +378,7 @@
       color: #475569;
       border-radius: 999px;
       padding: 7px 14px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
@@ -388,7 +404,7 @@
     }
 
     .phrase-en {
-      font-size: 1.18rem;
+      font-size: 1.16rem;
       font-weight: 800;
       color: var(--text);
       margin-bottom: 4px;
@@ -453,6 +469,25 @@
       border-color: #fff;
     }
 
+    .week-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .week-status-bar span.highlight {
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
     .quest-item {
       display: flex;
       align-items: flex-start;
@@ -511,7 +546,8 @@
       text-align: center;
       font-size: 0.8rem;
       color: var(--muted);
-      margin-top: 20px;
+      margin-top: 22px;
+      line-height: 1.6;
     }
 
     .reset-link {
@@ -521,7 +557,7 @@
       text-decoration: underline;
       font-size: 0.78rem;
       cursor: pointer;
-      margin-top: 6px;
+      margin-top: 4px;
     }
   </style>
 </head>
@@ -536,11 +572,11 @@
       <div class="kid-switcher">
         <button class="kid-btn active" id="btnCola" onclick="switchKid('cola')">
           <span>🥤 小可樂</span>
-          <span class="kid-sub">6歲・L1基礎</span>
+          <span class="kid-sub">樂高・寶可夢</span>
         </button>
         <button class="kid-btn" id="btnBurger" onclick="switchKid('burger')">
           <span>🍔 小漢堡</span>
-          <span class="kid-sub">9歲・L4進階</span>
+          <span class="kid-sub">棒球・MJ舞台</span>
         </button>
       </div>
     </div>
@@ -550,7 +586,7 @@
     <div class="nav-tabs">
       <button class="tab-btn active" data-tab="riddle" onclick="switchTab('riddle')">
         <span class="icon">🕵️</span>
-        <span>猜謎擂台</span>
+        <span>30題猜謎</span>
       </button>
       <button class="tab-btn" data-tab="speak" onclick="switchTab('speak')">
         <span class="icon">🗣️</span>
@@ -558,16 +594,16 @@
       </button>
       <button class="tab-btn" data-tab="quest" onclick="switchTab('quest')">
         <span class="icon">📅</span>
-        <span>一週任務</span>
+        <span>每週任務</span>
       </button>
     </div>
 
-    <!-- 分頁 1：猜謎大挑戰（每次只出一題） -->
+    <!-- 分頁 1：30 題隨機猜謎大挑戰 -->
     <div class="panel active" id="panel-riddle">
       <div class="card">
         <div class="riddle-header">
-          <span class="riddle-badge" id="riddleProgress">第 1 / 8 題</span>
-          <span style="font-size:0.82rem; color:var(--muted);">每次一題・答對得 2 ⭐</span>
+          <span class="riddle-badge" id="riddleProgress">第 1 / 30 題</span>
+          <button class="shuffle-mini-btn" onclick="reshuffleCurrentRiddles()">🔀 重新洗牌</button>
         </div>
 
         <div class="riddle-text" id="riddleQuestion">Loading...</div>
@@ -581,7 +617,7 @@
         <div class="hint-box" id="riddleHint"></div>
 
         <div style="font-size:0.88rem; font-weight:700; color:var(--muted); margin-bottom:6px;">
-          👇 點選你猜的答案：
+          👇 點選你猜的答案（答對得 2 ⭐）：
         </div>
         <div class="options-grid" id="riddleOptions"></div>
 
@@ -598,7 +634,7 @@
       <div id="phraseList"></div>
     </div>
 
-    <!-- 分頁 3：一週 5 分鐘微活動 + 計時器 -->
+    <!-- 分頁 3：每週自動刷新任務 + 5 分鐘計時器 -->
     <div class="panel" id="panel-quest">
       <div class="timer-box">
         <div class="timer-label">⏱️ 每天只要 5 分鐘・專注計時器</div>
@@ -608,11 +644,17 @@
           <button onclick="resetTimer()">🔄 重設</button>
         </div>
       </div>
+
+      <div class="week-status-bar">
+        <span>🔄 每週一自動刷新任務</span>
+        <span>本週完成：<span class="highlight" id="weekProgressText">0 / 7</span></span>
+      </div>
+
       <div id="questList"></div>
     </div>
 
     <div class="footer-note">
-      點選喇叭即可使用手機內建英文語音朗讀<br/>
+      題庫採隨機洗牌出題，每週任務於週一自動更新（星星永久保留）<br/>
       <button class="reset-link" onclick="resetCurrentKidProgress()">清除目前孩子的星星與進度</button>
     </div>
   </div>
@@ -623,13 +665,57 @@
         name: "小可樂",
         riddles: [
           {
-            q: "I have no wheels. I am light and colorful. You can fly me in the sky on a windy day. What am I?",
+            q: "We are small colorful plastic bricks. You snap us together to build a castle or a spaceship! What are we?",
+            hint: "我們是五顏六色的小塑膠積木，把我們扣在一起就能蓋城堡或太空船！",
+            answer: 0,
+            options: [
+              { emoji: "🧱", en: "LEGO bricks", zh: "樂高積木" },
+              { emoji: "⚽", en: "balls", zh: "球" },
+              { emoji: "🖍️", en: "crayons", zh: "蠟筆" },
+              { emoji: "🍎", en: "apples", zh: "蘋果" }
+            ]
+          },
+          {
+            q: "I am a small red and white ball. Trainers throw me to catch a Pokémon! What am I?",
+            hint: "我是一顆紅白相間的小球，訓練家會丟出我來收服寶可夢！",
+            answer: 1,
+            options: [
+              { emoji: "🏀", en: "a basketball", zh: "籃球" },
+              { emoji: "🔴", en: "a Poké Ball", zh: "精靈球" },
+              { emoji: "🎈", en: "a balloon", zh: "氣球" },
+              { emoji: "🍩", en: "a donut", zh: "甜甜圈" }
+            ]
+          },
+          {
+            q: "I am a cute yellow Pokémon. I have long ears with black tips and red cheeks. I say 'Pika-pika!' Who am I?",
+            hint: "我是可愛的黃色寶可夢，有黑尖長耳朵和紅紅臉頰，會喊皮卡皮卡！",
+            answer: 2,
+            options: [
+              { emoji: "🐢", en: "Squirtle", zh: "傑尼龜" },
+              { emoji: "🔥", en: "Charmander", zh: "小火龍" },
+              { emoji: "⚡", en: "Pikachu", zh: "皮卡丘" },
+              { emoji: "🐶", en: "a puppy", zh: "小狗" }
+            ]
+          },
+          {
+            q: "I am a tiny yellow toy person. You can snap different hair and hats onto my head. What am I?",
+            hint: "我是小小的黃色玩具人偶，你可以幫我換上不同的頭髮和帽子。",
+            answer: 0,
+            options: [
+              { emoji: "🧍", en: "a LEGO minifigure", zh: "樂高小人偶" },
+              { emoji: "🤖", en: "a big robot", zh: "大機器人" },
+              { emoji: "🧸", en: "a teddy bear", zh: "泰迪熊" },
+              { emoji: "🪁", en: "a kite", zh: "風箏" }
+            ]
+          },
+          {
+            q: "I have no wheels. I am light and colorful. You can fly me high in the sky on a windy day. What am I?",
             hint: "我沒有輪子，又輕又有顏色，風大的時候你可以放我飛上天空。",
             answer: 0,
             options: [
               { emoji: "🪁", en: "a kite", zh: "風箏" },
               { emoji: "🚲", en: "a bicycle", zh: "腳踏車" },
-              { emoji: "🤖", en: "a robot", zh: "機器人" },
+              { emoji: "🚗", en: "a car", zh: "汽車" },
               { emoji: "🧱", en: "blocks", zh: "積木" }
             ]
           },
@@ -641,7 +727,7 @@
               { emoji: "🪆", en: "a doll", zh: "洋娃娃" },
               { emoji: "🚗", en: "a car", zh: "小汽車" },
               { emoji: "⚽", en: "a ball", zh: "球" },
-              { emoji: "🪁", en: "a kite", zh: "風箏" }
+              { emoji: "📚", en: "a book", zh: "書本" }
             ]
           },
           {
@@ -652,7 +738,7 @@
               { emoji: "🐶", en: "a dog", zh: "小狗" },
               { emoji: "🤖", en: "a robot", zh: "機器人" },
               { emoji: "🍎", en: "an apple", zh: "蘋果" },
-              { emoji: "⚽", en: "a ball", zh: "球" }
+              { emoji: "✏️", en: "a pencil", zh: "鉛筆" }
             ]
           },
           {
@@ -662,19 +748,41 @@
             options: [
               { emoji: "🚗", en: "a car", zh: "汽車" },
               { emoji: "🪁", en: "a kite", zh: "風箏" },
-              { emoji: "🧱", en: "blocks", zh: "積木" },
+              { emoji: "🚂", en: "a train", zh: "火車" },
               { emoji: "🚲", en: "a bicycle", zh: "腳踏車" }
             ]
           },
           {
-            q: "We are colorful squares and rectangles. You can stack us up to build a tall castle. What are we?",
-            hint: "我們是五顏六色的方塊，你可以把我們疊高高蓋成一座大城堡。",
+            q: "I have four wheels and doors. Daddy drives me on the road. Beep, beep! What am I?",
+            hint: "我有四個輪子和車門，爸爸會開著我在馬路上跑，叭叭！",
             answer: 0,
             options: [
-              { emoji: "🧱", en: "blocks", zh: "積木" },
-              { emoji: "⚽", en: "balls", zh: "球" },
-              { emoji: "🪆", en: "dolls", zh: "娃娃" },
-              { emoji: "🖍️", en: "crayons", zh: "蠟筆" }
+              { emoji: "🚗", en: "a car", zh: "汽車" },
+              { emoji: "🚲", en: "a bicycle", zh: "腳踏車" },
+              { emoji: "🪁", en: "a kite", zh: "風箏" },
+              { emoji: "⚽", en: "a ball", zh: "球" }
+            ]
+          },
+          {
+            q: "I am very long and run on tracks. Chugga-chugga, choo-choo! What am I?",
+            hint: "我長長的、在鐵軌上跑，會發出嗚嗚、恰恰的聲音！",
+            answer: 2,
+            options: [
+              { emoji: "🚗", en: "a car", zh: "汽車" },
+              { emoji: "✈️", en: "an airplane", zh: "飛機" },
+              { emoji: "🚂", en: "a train", zh: "火車" },
+              { emoji: "🚤", en: "a boat", zh: "小船" }
+            ]
+          },
+          {
+            q: "I lived a long, long time ago. I have big sharp teeth and a giant tail. ROAR! What am I?",
+            hint: "我住在很久很久以前，有大大的尖牙和巨大尾巴，吼！",
+            answer: 1,
+            options: [
+              { emoji: "🐰", en: "a rabbit", zh: "兔子" },
+              { emoji: "🦖", en: "a dinosaur", zh: "恐龍" },
+              { emoji: "🐟", en: "a fish", zh: "小魚" },
+              { emoji: "🐱", en: "a cat", zh: "小貓" }
             ]
           },
           {
@@ -685,7 +793,51 @@
               { emoji: "🍌", en: "a banana", zh: "香蕉" },
               { emoji: "🥛", en: "milk", zh: "牛奶" },
               { emoji: "🍎", en: "an apple", zh: "蘋果" },
-              { emoji: "🤖", en: "a robot", zh: "機器人" }
+              { emoji: "🍪", en: "a cookie", zh: "餅乾" }
+            ]
+          },
+          {
+            q: "I am long and yellow. You peel my skin before you eat me. Monkeys love me! What am I?",
+            hint: "我長長的、黃黃的，吃之前要先剝皮，猴子最喜歡吃我！",
+            answer: 0,
+            options: [
+              { emoji: "🍌", en: "a banana", zh: "香蕉" },
+              { emoji: "🍎", en: "an apple", zh: "蘋果" },
+              { emoji: "🍓", en: "a strawberry", zh: "草莓" },
+              { emoji: "🥕", en: "a carrot", zh: "紅蘿蔔" }
+            ]
+          },
+          {
+            q: "I am a white drink from cows. Drink me every morning to grow tall and strong! What am I?",
+            hint: "我是牛牛產出的白色飲料，每天早上喝我會長高又強壯！",
+            answer: 3,
+            options: [
+              { emoji: "🧃", en: "apple juice", zh: "蘋果汁" },
+              { emoji: "💧", en: "water", zh: "白開水" },
+              { emoji: "🍦", en: "ice cream", zh: "冰淇淋" },
+              { emoji: "🥛", en: "milk", zh: "牛奶" }
+            ]
+          },
+          {
+            q: "I am cold, sweet, and creamy. Lick me fast on a hot summer day before I melt! What am I?",
+            hint: "我冰冰甜甜又綿密，大熱天要趕快舔我，不然我就融化啦！",
+            answer: 1,
+            options: [
+              { emoji: "🍜", en: "hot noodles", zh: "熱湯麵" },
+              { emoji: "🍦", en: "ice cream", zh: "冰淇淋" },
+              { emoji: "🍞", en: "bread", zh: "麵包" },
+              { emoji: "🥚", en: "an egg", zh: "雞蛋" }
+            ]
+          },
+          {
+            q: "I am round, sweet, and baked in the oven. Sometimes I have chocolate chips! What am I?",
+            hint: "我圓圓甜甜的、在烤箱裡烤出來，有時候上面還有巧克力豆！",
+            answer: 0,
+            options: [
+              { emoji: "🍪", en: "a cookie", zh: "餅乾" },
+              { emoji: "🥦", en: "broccoli", zh: "花椰菜" },
+              { emoji: "🐟", en: "a fish", zh: "魚" },
+              { emoji: "🧊", en: "ice", zh: "冰塊" }
             ]
           },
           {
@@ -700,14 +852,146 @@
             ]
           },
           {
-            q: "I have four wheels and doors. Daddy drives me on the road. Beep, beep! What am I?",
-            hint: "我有四個輪子和車門，爸爸會開著我在馬路上跑，叭叭！",
+            q: "I have soft fur, whiskers, and a long tail. I love eating fish and I say 'Meow!' What am I?",
+            hint: "我有軟軟的毛、鬍鬚和長尾巴，喜歡吃魚，叫聲是喵！",
             answer: 0,
             options: [
-              { emoji: "🚗", en: "a car", zh: "汽車" },
-              { emoji: "🚲", en: "a bicycle", zh: "腳踏車" },
-              { emoji: "🪁", en: "a kite", zh: "風箏" },
-              { emoji: "⚽", en: "a ball", zh: "球" }
+              { emoji: "🐱", en: "a cat", zh: "小貓" },
+              { emoji: "🐶", en: "a dog", zh: "小狗" },
+              { emoji: "🐘", en: "an elephant", zh: "大象" },
+              { emoji: "🐸", en: "a frog", zh: "青蛙" }
+            ]
+          },
+          {
+            q: "I have two very long ears and a fluffy little tail. I hop, hop, hop and love carrots! What am I?",
+            hint: "我有兩隻長長的耳朵和毛茸茸的小尾巴，跳跳跳，最愛吃紅蘿蔔！",
+            answer: 2,
+            options: [
+              { emoji: "🦁", en: "a lion", zh: "獅子" },
+              { emoji: "🐢", en: "a turtle", zh: "烏龜" },
+              { emoji: "🐰", en: "a rabbit", zh: "兔子" },
+              { emoji: "🐷", en: "a pig", zh: "小豬" }
+            ]
+          },
+          {
+            q: "I live in the water. I have fins and a tail, but no legs. I swim all day! What am I?",
+            hint: "我住在水裡，有魚鰭和尾巴但沒有腳，整天游來游去！",
+            answer: 3,
+            options: [
+              { emoji: "🐦", en: "a bird", zh: "小鳥" },
+              { emoji: "🐶", en: "a dog", zh: "小狗" },
+              { emoji: "🐒", en: "a monkey", zh: "猴子" },
+              { emoji: "🐟", en: "a fish", zh: "小魚" }
+            ]
+          },
+          {
+            q: "I have feathers, a beak, and two wings. I fly in the sky and sing 'Tweet, tweet!' What am I?",
+            hint: "我有羽毛、鳥嘴和兩隻翅膀，在天空飛翔，唱歌是啾啾！",
+            answer: 1,
+            options: [
+              { emoji: "🐟", en: "a fish", zh: "小魚" },
+              { emoji: "🐦", en: "a bird", zh: "小鳥" },
+              { emoji: "🐘", en: "an elephant", zh: "大象" },
+              { emoji: "🐍", en: "a snake", zh: "蛇" }
+            ]
+          },
+          {
+            q: "I am huge and gray. I have big floppy ears and a very long nose called a trunk! What am I?",
+            hint: "我又大又灰，有大大的耳朵和一根非常長的鼻子！",
+            answer: 2,
+            options: [
+              { emoji: "🐭", en: "a mouse", zh: "小老鼠" },
+              { emoji: "🐱", en: "a cat", zh: "小貓" },
+              { emoji: "🐘", en: "an elephant", zh: "大象" },
+              { emoji: "🐥", en: "a chick", zh: "小雞" }
+            ]
+          },
+          {
+            q: "I am yellow and thin. You use me to write and draw on paper at school. What am I?",
+            hint: "我黃黃細細的，你在學校用我在紙上寫字和畫畫。",
+            answer: 0,
+            options: [
+              { emoji: "✏️", en: "a pencil", zh: "鉛筆" },
+              { emoji: "🥄", en: "a spoon", zh: "湯匙" },
+              { emoji: "🪥", en: "a toothbrush", zh: "牙刷" },
+              { emoji: "🔑", en: "a key", zh: "鑰匙" }
+            ]
+          },
+          {
+            q: "I sit in your pencil case. When you make a mistake with your pencil, rub me to clean it! What am I?",
+            hint: "我住在你的鉛筆盒裡，鉛筆寫錯字時，用我擦一擦就乾淨了！",
+            answer: 2,
+            options: [
+              { emoji: "📏", en: "a ruler", zh: "尺" },
+              { emoji: "✂️", en: "scissors", zh: "剪刀" },
+              { emoji: "🧼", en: "an eraser", zh: "橡皮擦" },
+              { emoji: "🖍️", en: "a crayon", zh: "蠟筆" }
+            ]
+          },
+          {
+            q: "I have many paper pages with words and colorful pictures. Open me to read a story! What am I?",
+            hint: "我有許多紙頁、文字和彩色圖畫，打開我就可以讀故事！",
+            answer: 1,
+            options: [
+              { emoji: "🎒", en: "a bag", zh: "書包" },
+              { emoji: "📖", en: "a book", zh: "書本" },
+              { emoji: "👟", en: "a shoe", zh: "鞋子" },
+              { emoji: "🧢", en: "a hat", zh: "帽子" }
+            ]
+          },
+          {
+            q: "We come in a box of many colors—red, blue, green, and yellow. Use us to color pictures! What are we?",
+            hint: "我們裝在盒子裡有好多顏色——紅、藍、綠、黃，用來幫圖畫塗顏色！",
+            answer: 3,
+            options: [
+              { emoji: "🧱", en: "LEGO bricks", zh: "樂高積木" },
+              { emoji: "🥢", en: "chopsticks", zh: "筷子" },
+              { emoji: "🧦", en: "socks", zh: "襪子" },
+              { emoji: "🖍️", en: "crayons", zh: "蠟筆" }
+            ]
+          },
+          {
+            q: "I am bright, round, and very hot. I shine in the blue sky during the daytime. What am I?",
+            hint: "我亮亮的、圓圓的又很熱，白天在藍天上發光。",
+            answer: 0,
+            options: [
+              { emoji: "☀️", en: "the sun", zh: "太陽" },
+              { emoji: "🌙", en: "the moon", zh: "月亮" },
+              { emoji: "☁️", en: "a cloud", zh: "雲朵" },
+              { emoji: "❄️", en: "snow", zh: "雪花" }
+            ]
+          },
+          {
+            q: "I shine in the dark sky at night when you go to sleep. Sometimes I look like a yellow banana! What am I?",
+            hint: "晚上你去睡覺時我在黑黑的天空發光，有時候看起來像一根黃香蕉！",
+            answer: 1,
+            options: [
+              { emoji: "☀️", en: "the sun", zh: "太陽" },
+              { emoji: "🌙", en: "the moon", zh: "月亮" },
+              { emoji: "🌈", en: "a rainbow", zh: "彩虹" },
+              { emoji: "🌳", en: "a tree", zh: "大樹" }
+            ]
+          },
+          {
+            q: "Put toothpaste on me and brush up and down in the morning and before bed! What am I?",
+            hint: "把牙膏擠在我上面，早上和睡前刷一刷牙齒！",
+            answer: 2,
+            options: [
+              { emoji: "✏️", en: "a pencil", zh: "鉛筆" },
+              { emoji: "🍴", en: "a fork", zh: "叉子" },
+              { emoji: "🪥", en: "a toothbrush", zh: "牙刷" },
+              { emoji: "🖍️", en: "a crayon", zh: "蠟筆" }
+            ]
+          },
+          {
+            q: "I fall from gray clouds in the sky. Bring an umbrella so you don't get wet! What am I?",
+            hint: "我從天空灰灰的雲裡掉下來，記得帶雨傘才不會淋濕！",
+            answer: 0,
+            options: [
+              { emoji: "🌧️", en: "rain", zh: "下雨" },
+              { emoji: "☀️", en: "sunshine", zh: "陽光" },
+              { emoji: "🍃", en: "leaves", zh: "樹葉" },
+              { emoji: "🎈", en: "balloons", zh: "氣球" }
             ]
           }
         ],
@@ -719,6 +1003,15 @@
               { id: "c_d2", en: "Yummy! I like it.", zh: "好好吃！我喜歡。" },
               { id: "c_d3", en: "Water, please.", zh: "請給我水。" },
               { id: "c_d4", en: "Thank you, Mommy!", zh: "謝謝媽媽！" }
+            ]
+          },
+          play: {
+            label: "🧱 樂高與寶可夢",
+            items: [
+              { id: "c_p1", en: "Look at my LEGO castle!", zh: "看我的樂高城堡！" },
+              { id: "c_p2", en: "Let's build a spaceship!", zh: "我們來蓋一艘太空船吧！" },
+              { id: "c_p3", en: "Pikachu, I choose you!", zh: "皮卡丘，就決定是你了！" },
+              { id: "c_p4", en: "Let's play together!", zh: "我們一起玩吧！" }
             ]
           },
           bath: {
@@ -733,8 +1026,24 @@
             label: "🧸 收玩具",
             items: [
               { id: "c_t1", en: "Clean up, clean up!", zh: "收乾淨、收乾淨！" },
-              { id: "c_t2", en: "Put the blocks in the box.", zh: "把積木放進盒子裡。" },
+              { id: "c_t2", en: "Put the LEGO bricks in the box.", zh: "把樂高積木放進盒子裡。" },
               { id: "c_t3", en: "All done!", zh: "全部完成了！" }
+            ]
+          },
+          morning: {
+            label: "☀️ 早上上學",
+            items: [
+              { id: "c_m1", en: "Good morning!", zh: "早安！" },
+              { id: "c_m2", en: "Put on my shoes.", zh: "穿上我的鞋子。" },
+              { id: "c_m3", en: "Let's go to school!", zh: "我們去上學吧！" }
+            ]
+          },
+          polite: {
+            label: "🌟 禮貌與心情",
+            items: [
+              { id: "c_e1", en: "I'm happy today!", zh: "我今天好開心！" },
+              { id: "c_e2", en: "Excuse me.", zh: "不好意思／借過一下。" },
+              { id: "c_e3", en: "You're welcome!", zh: "不客氣！" }
             ]
           },
           bed: {
@@ -747,12 +1056,12 @@
         },
         quests: [
           { id: "cq1", day: "週一 Mon", title: "🎵 韻律洗耳朵", desc: "打開 Super Star L1 或 Cool ABC 1 播放器，邊聽歌曲邊拍手抓節奏 5 分鐘。" },
-          { id: "cq2", day: "週二 Tue", title: "🏃 快閃找玩具", desc: "聽到 ball / blocks / car 時，10 秒內在房間摸到那個玩具！" },
-          { id: "cq3", day: "週三 Wed", title: "🎨 畫畫聽力挑戰", desc: "聽指令畫圖：Draw a big yellow kite.（畫一隻大大的黃色風箏）。" },
-          { id: "cq4", day: "週四 Thu", title: "🎭 打招呼接龍", desc: "練習對話：How are you? — I'm fine. Thank you." },
+          { id: "cq2", day: "週二 Tue", title: "🧱 樂高英文任務", desc: "拿 3 塊不同顏色的樂高，用英文說出它們的顏色（red / blue / yellow）！" },
+          { id: "cq3", day: "週三 Wed", title: "⚡ 寶可夢快閃說", desc: "挑一隻最喜歡的寶可夢，用英文說出牠的顏色和一句話（如 Yellow and fast!）。" },
+          { id: "cq4", day: "週四 Thu", title: "🗣️ 生活口語跟讀", desc: "到「生活口語」分頁，練習唸完「樂高與寶可夢」的 4 句英文。" },
           { id: "cq5", day: "週五 Fri", title: "🚂 單字火車衝刺", desc: "打開「單字火車 Super Star Level 1」玩 5 分鐘，複習本週單字。" },
-          { id: "cq6", day: "週六 Sat", title: "📺 英文短片時間", desc: "看 5 分鐘英文卡通（如 Peppa Pig），指出 3 個你聽得懂的東西。" },
-          { id: "cq7", day: "週日 Sun", title: "🕵️ 睡前猜謎擂台", desc: "在「猜謎擂台」答對 3 題，幫自己賺進星星！" }
+          { id: "cq6", day: "週六 Sat", title: "📺 英文短片時間", desc: "看 5 分鐘英文卡通（如 Peppa Pig 或 Pokémon 短片），指出 3 個聽懂的單字。" },
+          { id: "cq7", day: "週日 Sun", title: "🕵️ 30題猜謎擂台", desc: "在「30題猜謎」答對 3 題，幫自己賺進星星！" }
         ]
       },
 
@@ -782,14 +1091,124 @@
             ]
           },
           {
-            q: "I have black and white keys. You sit on a bench and use ten fingers to play music on me. What am I?",
-            hint: "我有黑白相間的琴鍵，你坐在琴椅上用十根手指彈出美妙音樂。",
+            q: "You wear me on your head when you stand at home plate to bat. I protect your head from fast balls! What am I?",
+            hint: "站在本壘準備打擊時你要把我戴在頭上，保護頭部不被快速球打到！",
+            answer: 2,
+            options: [
+              { emoji: "🧢", en: "a soft cap", zh: "軟棒球帽" },
+              { emoji: "🕶️", en: "sunglasses", zh: "太陽眼鏡" },
+              { emoji: "⛑️", en: "a batting helmet", zh: "打擊頭盔" },
+              { emoji: "🎧", en: "headphones", zh: "耳機" }
+            ]
+          },
+          {
+            q: "I am small, round, and covered in white leather with 108 red stitches. Pitchers throw me and batters hit me! What am I?",
+            hint: "我小小的、圓圓的，包著白色皮革並有 108 針紅色縫線，投手投出我、打者揮擊我！",
+            answer: 0,
+            options: [
+              { emoji: "⚾", en: "a baseball", zh: "棒球" },
+              { emoji: "🏀", en: "a basketball", zh: "籃球" },
+              { emoji: "🎾", en: "a tennis ball", zh: "網球" },
+              { emoji: "🏐", en: "a volleyball", zh: "排球" }
+            ]
+          },
+          {
+            q: "There are four of us on a baseball diamond—first, second, third, and home! Runners touch us to score a point. What are we?",
+            hint: "棒球場上有四個我們——一壘、二壘、三壘和本壘！跑者踩過我們就能得分。",
+            answer: 3,
+            options: [
+              { emoji: "🥅", en: "goals", zh: "球門" },
+              { emoji: "🏀", en: "hoops", zh: "籃框" },
+              { emoji: "🚩", en: "corner flags", zh: "角旗" },
+              { emoji: "💎", en: "bases", zh: "壘包" }
+            ]
+          },
+          {
+            q: "I am Michael Jackson's most famous dance move! You look like you are walking forward, but you actually slide backward. What am I?",
+            hint: "我是麥可傑克森最經典的舞步！看起來像往前走，實際上卻往後滑行。",
+            answer: 1,
+            options: [
+              { emoji: "🤸", en: "a cartwheel", zh: "側手翻" },
+              { emoji: "🕺", en: "the Moonwalk", zh: "月球漫步" },
+              { emoji: "🏊", en: "swimming", zh: "游泳" },
+              { emoji: "🏃", en: "sprinting", zh: "短跑衝刺" }
+            ]
+          },
+          {
+            q: "Michael Jackson wore just ONE of me on his left hand during concerts. I sparkle with silver crystals under stage lights! What am I?",
+            hint: "麥可傑克森在演唱會上只戴一隻在左手上，舞台燈光照下來會閃閃發亮！",
+            answer: 2,
+            options: [
+              { emoji: "🧦", en: "a white sock", zh: "白襪子" },
+              { emoji: "⌚", en: "a gold watch", zh: "金手錶" },
+              { emoji: "✨", en: "a white sequin glove", zh: "閃亮白手套" },
+              { emoji: "🧣", en: "a red scarf", zh: "紅圍巾" }
+            ]
+          },
+          {
+            q: "I am a classic black hat. Famous dancers pull me down low over their eyes on stage while dancing to 'Billie Jean'! What am I?",
+            hint: "我是一頂經典黑帽子，舞者在舞台上跳〈Billie Jean〉時會把我壓低遮住眼睛！",
+            answer: 0,
+            options: [
+              { emoji: "🎩", en: "a black fedora hat", zh: "黑色紳士帽" },
+              { emoji: "⛑️", en: "a helmet", zh: "安全帽" },
+              { emoji: "👑", en: "a crown", zh: "皇冠" },
+              { emoji: "🎓", en: "a graduation cap", zh: "學士帽" }
+            ]
+          },
+          {
+            q: "Singers hold me near their mouth so thousands of fans in a stadium can hear their voice loudly and clearly. What am I?",
+            hint: "歌手把我拿在嘴邊，讓體育場裡成千上萬的歌迷都能大聲清楚地聽到歌聲。",
+            answer: 3,
+            options: [
+              { emoji: "🔭", en: "a telescope", zh: "望遠鏡" },
+              { emoji: "🔦", en: "a flashlight", zh: "手電筒" },
+              { emoji: "🪥", en: "a toothbrush", zh: "牙刷" },
+              { emoji: "🎤", en: "a microphone", zh: "麥克風" }
+            ]
+          },
+          {
+            q: "I am a huge live music show with bright spotlights, dancers, loud speakers, and cheering crowds. What am I?",
+            hint: "我是一場盛大的現場音樂表演，有亮麗聚光燈、舞者、大喇叭和歡呼的人群。",
+            answer: 1,
+            options: [
+              { emoji: "📚", en: "a library", zh: "圖書館" },
+              { emoji: "🎶", en: "a concert", zh: "演唱會" },
+              { emoji: "🏥", en: "a hospital", zh: "醫院" },
+              { emoji: "🏦", en: "a bank", zh: "銀行" }
+            ]
+          },
+          {
+            q: "I have 88 black and white keys. You sit on a bench and use ten fingers to play music on me. What am I?",
+            hint: "我有 88 個黑白相間的琴鍵，你坐在琴椅上用十根手指彈出美妙音樂。",
             answer: 2,
             options: [
               { emoji: "🎸", en: "a guitar", zh: "吉他" },
               { emoji: "🥁", en: "a drum", zh: "鼓" },
               { emoji: "🎹", en: "a piano", zh: "鋼琴" },
-              { emoji: "📻", en: "a radio", zh: "收音機" }
+              { emoji: "🎺", en: "a trumpet", zh: "小號" }
+            ]
+          },
+          {
+            q: "I have a wooden body and six strings. You hold me across your chest and strum me to make music. What am I?",
+            hint: "我有木頭琴身和六條弦，你把我抱在胸前撥弦就能彈出音樂。",
+            answer: 0,
+            options: [
+              { emoji: "🎸", en: "a guitar", zh: "吉他" },
+              { emoji: "🎹", en: "a piano", zh: "鋼琴" },
+              { emoji: "🎻", en: "a violin", zh: "小提琴" },
+              { emoji: "🥁", en: "a drum", zh: "鼓" }
+            ]
+          },
+          {
+            q: "You wear me over both ears so only you can hear your favorite songs loudly without bothering others. What am I?",
+            hint: "你把我戴在雙耳上，只有你聽得到喜歡的音樂，不會吵到別人。",
+            answer: 1,
+            options: [
+              { emoji: "👓", en: "glasses", zh: "眼鏡" },
+              { emoji: "🎧", en: "headphones", zh: "耳罩式耳機" },
+              { emoji: "🧣", en: "a scarf", zh: "圍巾" },
+              { emoji: "🧢", en: "a cap", zh: "鴨舌帽" }
             ]
           },
           {
@@ -820,7 +1239,7 @@
             answer: 2,
             options: [
               { emoji: "🏟️", en: "a stadium", zh: "棒球場" },
-              { emoji: "超市", en: "a supermarket", zh: "超市" },
+              { emoji: "🛒", en: "a supermarket", zh: "超市" },
               { emoji: "📚", en: "a library", zh: "圖書館" },
               { emoji: "🏥", en: "a hospital", zh: "醫院" }
             ]
@@ -846,6 +1265,138 @@
               { emoji: "🧭", en: "a compass", zh: "指南針" },
               { emoji: "⏰", en: "a clock", zh: "時鐘" }
             ]
+          },
+          {
+            q: "When you feel hot and sick, a nurse puts me in your ear or under your tongue to check your temperature. What am I?",
+            hint: "當你覺得發熱不舒服時，護理師會把我放進耳朵或舌下量體溫。",
+            answer: 1,
+            options: [
+              { emoji: "🥄", en: "a spoon", zh: "湯匙" },
+              { emoji: "🌡️", en: "a thermometer", zh: "溫度計" },
+              { emoji: "📏", en: "a ruler", zh: "尺" },
+              { emoji: "🖊️", en: "a pen", zh: "原子筆" }
+            ]
+          },
+          {
+            q: "I show all 12 months of the year and 7 days of the week. You circle your birthday on me! What am I?",
+            hint: "我顯示一年 12 個月和一週 7 天，你會在上面圈出自己的生日！",
+            answer: 0,
+            options: [
+              { emoji: "📅", en: "a calendar", zh: "月曆" },
+              { emoji: "🗺️", en: "a map", zh: "地圖" },
+              { emoji: "📰", en: "a newspaper", zh: "報紙" },
+              { emoji: "🎫", en: "a ticket", zh: "門票" }
+            ]
+          },
+          {
+            q: "I am a thick book filled with thousands of words from A to Z. Open me to check how to spell a word! What am I?",
+            hint: "我是一本厚厚的書，收錄從 A 到 Z 上千個單字，打開我可以查拼字和意思！",
+            answer: 2,
+            options: [
+              { emoji: "📓", en: "a notebook", zh: "筆記本" },
+              { emoji: "📒", en: "a comic book", zh: "漫畫書" },
+              { emoji: "📕", en: "a dictionary", zh: "字典" },
+              { emoji: "✉️", en: "an envelope", zh: "信封" }
+            ]
+          },
+          {
+            q: "I fit in your pocket and have a spinning magnetic needle. Hikers use me because I always point North! What am I?",
+            hint: "我可以放進口袋裡，裡面有一根會轉動的磁針，登山客用我找北方！",
+            answer: 3,
+            options: [
+              { emoji: "⏱️", en: "a stopwatch", zh: "碼表" },
+              { emoji: "🪙", en: "a coin", zh: "硬幣" },
+              { emoji: "🔑", en: "a key", zh: "鑰匙" },
+              { emoji: "🧭", en: "a compass", zh: "指南針" }
+            ]
+          },
+          {
+            q: "I run on batteries and fit in your hand. Press my button to shine a beam of light in the dark! What am I?",
+            hint: "我裝電池、握在手裡，按下按鈕就能在黑暗中照出一道光束！",
+            answer: 1,
+            options: [
+              { emoji: "🕯️", en: "a candle", zh: "蠟燭" },
+              { emoji: "🔦", en: "a flashlight", zh: "手電筒" },
+              { emoji: "🔌", en: "a plug", zh: "插頭" },
+              { emoji: "🔋", en: "a battery", zh: "電池" }
+            ]
+          },
+          {
+            q: "You wear me on your face at the beach or in the car. My dark lenses protect your eyes from bright sunshine! What am I?",
+            hint: "你在海邊或車上把我戴在臉上，深色鏡片可以保護眼睛不被強光刺到！",
+            answer: 0,
+            options: [
+              { emoji: "🕶️", en: "sunglasses", zh: "太陽眼鏡" },
+              { emoji: "🥽", en: "swim goggles", zh: "蛙鏡" },
+              { emoji: "🎭", en: "a mask", zh: "面具" },
+              { emoji: "🧢", en: "a cap", zh: "棒球帽" }
+            ]
+          },
+          {
+            q: "Say 'Cheese!' Point me at your family on vacation and press my button to capture a photo! What am I?",
+            hint: "喊一聲「Cheese！」，旅行時把我對準家人按下快門就能拍下照片！",
+            answer: 2,
+            options: [
+              { emoji: "📺", en: "a television", zh: "電視" },
+              { emoji: "🖨️", en: "a printer", zh: "印表機" },
+              { emoji: "📷", en: "a camera", zh: "相機" },
+              { emoji: "📻", en: "a radio", zh: "收音機" }
+            ]
+          },
+          {
+            q: "I am built high over a river or valley so cars, trains, and people can cross safely to the other side. What am I?",
+            hint: "我蓋在河流或山谷上方，讓汽車、火車和行人都能安全通過到對岸。",
+            answer: 3,
+            options: [
+              { emoji: "🚇", en: "a tunnel", zh: "隧道" },
+              { emoji: "🏢", en: "a skyscraper", zh: "摩天大樓" },
+              { emoji: "⛲", en: "a fountain", zh: "噴水池" },
+              { emoji: "🌉", en: "a bridge", zh: "橋樑" }
+            ]
+          },
+          {
+            q: "I am a busy place with long runways and control towers. Big airplanes take off and land here every minute! Where am I?",
+            hint: "我是一個繁忙的地方，有長長的跑道和塔台，大飛機每分鐘都在這裡起飛和降落！",
+            answer: 1,
+            options: [
+              { emoji: "🚉", en: "a train station", zh: "火車站" },
+              { emoji: "🛫", en: "an airport", zh: "機場" },
+              { emoji: "⚓", en: "a harbor", zh: "港口" },
+              { emoji: "⛽", en: "a gas station", zh: "加油站" }
+            ]
+          },
+          {
+            q: "You push a metal shopping cart through my aisles to buy fresh vegetables, snacks, milk, and meat. Where am I?",
+            hint: "你推著金屬購物車走過我的走道，購買新鮮蔬菜、零食、牛奶和肉類。",
+            answer: 0,
+            options: [
+              { emoji: "🛒", en: "a supermarket", zh: "超市" },
+              { emoji: "📮", en: "a post office", zh: "郵局" },
+              { emoji: "🏛️", en: "a museum", zh: "博物館" },
+              { emoji: "🏫", en: "a school", zh: "學校" }
+            ]
+          },
+          {
+            q: "Look through my lens at night to see craters on the moon, stars, and faraway planets like Saturn! What am I?",
+            hint: "晚上透過我的鏡片往天空看，可以看到月球坑洞、星星和遙遠的土星！",
+            answer: 2,
+            options: [
+              { emoji: "🔬", en: "a microscope", zh: "顯微鏡" },
+              { emoji: "👓", en: "reading glasses", zh: "老花眼鏡" },
+              { emoji: "🔭", en: "a telescope", zh: "天文望遠鏡" },
+              { emoji: "🪞", en: "a mirror", zh: "鏡子" }
+            ]
+          },
+          {
+            q: "I am a special ship that dives deep underwater beneath the ocean waves. Sailors live inside me for months! What am I?",
+            hint: "我是一艘特別的船，能潛入深海波浪底下航行，船員在裡面生活好幾個月！",
+            answer: 3,
+            options: [
+              { emoji: "🚁", en: "a helicopter", zh: "直升機" },
+              { emoji: "🚀", en: "a rocket", zh: "火箭" },
+              { emoji: "⛵", en: "a sailboat", zh: "帆船" },
+              { emoji: "🚢", en: "a submarine", zh: "潛水艇" }
+            ]
           }
         ],
         scenes: {
@@ -856,6 +1407,24 @@
               { id: "b_d2", en: "Could you pass me the bowl, please?", zh: "可以幫我遞一下碗嗎？" },
               { id: "b_d3", en: "This tastes amazing!", zh: "這道菜吃起來超讚！" },
               { id: "b_d4", en: "I'm full. Thank you for dinner!", zh: "我吃飽了，謝謝晚餐！" }
+            ]
+          },
+          baseball: {
+            label: "⚾ 棒球練習",
+            items: [
+              { id: "b_bb1", en: "Let's play catch outside!", zh: "我們去外面傳接球吧！" },
+              { id: "b_bb2", en: "Nice catch! Way to go!", zh: "接得好！太棒了！" },
+              { id: "b_bb3", en: "Keep your eye on the ball.", zh: "眼睛盯緊球。" },
+              { id: "b_bb4", en: "What a huge home run!", zh: "好大一支全壘打！" }
+            ]
+          },
+          music: {
+            label: "🕺 音樂與MJ",
+            items: [
+              { id: "b_m1", en: "Turn up the music!", zh: "把音樂開大聲一點！" },
+              { id: "b_m2", en: "This beat is so cool!", zh: "這個節奏超酷的！" },
+              { id: "b_m3", en: "Watch me do the Moonwalk!", zh: "看我跳月球漫步！" },
+              { id: "b_m4", en: "Let's practice the piano now.", zh: "現在來練鋼琴吧。" }
             ]
           },
           bath: {
@@ -874,6 +1443,14 @@
               { id: "b_t3", en: "Everything is neat and tidy now.", zh: "現在所有東西都整整齊齊了。" }
             ]
           },
+          school: {
+            label: "🏫 學校與外出",
+            items: [
+              { id: "b_sc1", en: "Did you pack your backpack?", zh: "你書包收好了嗎？" },
+              { id: "b_sc2", en: "I would like to order this, please.", zh: "我想要點這個，謝謝。" },
+              { id: "b_sc3", en: "Can we check the score of the game?", zh: "我們可以看一下比賽比數嗎？" }
+            ]
+          },
           bed: {
             label: "🌙 睡前聊天",
             items: [
@@ -884,34 +1461,82 @@
         },
         quests: [
           { id: "bq1", day: "週一 Mon", title: "🎧 L4 課文抓關鍵字", desc: "播放 Super Star L4 對話 1 遍，試著抓出並複誦 2 個聽懂的句子。" },
-          { id: "bq2", day: "週二 Tue", title: "🔍 英文形容大考驗", desc: "用 2 句英文形容家裡一樣物品（顏色＋用途），考考弟弟或爸爸媽媽。" },
-          { id: "bq3", day: "週三 Wed", title: "⚾ 棒球裝備速畫", desc: "畫出一樣棒球場上的裝備，並用英文寫出或唸出它的名稱。" },
-          { id: "bq4", day: "週四 Thu", title: "🗣️ 生活情境對話", desc: "到「生活口語」分頁，用正常語速跟讀完「吃飯時間」4 句話。" },
+          { id: "bq2", day: "週二 Tue", title: "⚾ 棒球英文小主播", desc: "用英文說出 3 個棒球單字（如 bat / glove / home run）並造一個短句。" },
+          { id: "bq3", day: "週三 Wed", title: "🕺 MJ 英文歌詞聽力", desc: "聽一段 Michael Jackson 經典歌曲（如 Beat It 或 Heal the World），抓出 2 個聽懂的英文詞。" },
+          { id: "bq4", day: "週四 Thu", title: "🗣️ 生活情境對話", desc: "到「生活口語」分頁，用正常語速跟讀完「棒球練習」或「音樂與MJ」4 句話。" },
           { id: "bq5", day: "週五 Fri", title: "🚂 L4 單字火車計時", desc: "挑戰 Super Star Level 4 單字火車 5 分鐘，測試自己能連對幾題。" },
-          { id: "bq6", day: "週六 Sat", title: "🏟️ 運動英文精華", desc: "看 5 分鐘 MLB 精華短片，學 1 個英文轉播詞（如 Home run / Strike out）。" },
-          { id: "bq7", day: "週日 Sun", title: "🕵️ 猜謎擂台挑戰", desc: "完成「猜謎擂台」至少 4 題，看看能不能一次就猜對！" }
+          { id: "bq6", day: "週六 Sat", title: "🏟️ 運動英文精華", desc: "看 5 分鐘 MLB 精華短片，學 1 個英文轉播詞（如 Safe! / Strike out!）。" },
+          { id: "bq7", day: "週日 Sun", title: "🕵️ 30題猜謎挑戰", desc: "完成「30題猜謎」至少 4 題，看看能不能一次就猜對！" }
         ]
       }
     };
 
-    // 狀態管理
-    const STORAGE_KEY = "kids_english_fun_v1";
+    const STORAGE_KEY = "kids_english_fun_v2";
     let state = loadState();
     let currentKid = state.lastKid || "cola";
     let currentScene = "dinner";
     let hintVisible = false;
     let riddleSolved = false;
+    let currentPhraseList = [];
 
-    // 計時器變數
     let timerSeconds = 300;
     let timerInterval = null;
 
-    function defaultKidState() {
+    // 計算「本週一」日期字串（例如 "2026-12-07"），作為每週自動刷新依據
+    function getCurrentWeekKey() {
+      const now = new Date();
+      const day = now.getDay(); // 0=週日, 1=週一...
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
+      const y = monday.getFullYear();
+      const m = String(monday.getMonth() + 1).padStart(2, "0");
+      const d = String(monday.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function createShuffledOrder(len) {
+      const arr = Array.from({ length: len }, (_, i) => i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function defaultKidState(kidKey) {
+      const totalRiddles = DATA[kidKey].riddles.length;
       return {
         stars: 0,
-        riddleIdx: 0,
+        riddleOrder: createShuffledOrder(totalRiddles),
+        riddlePos: 0,
         spokenIds: {},
+        questWeekKey: getCurrentWeekKey(),
         questIds: {}
+      };
+    }
+
+    function normalizeKidState(kidKey, saved) {
+      const base = defaultKidState(kidKey);
+      if (!saved) return base;
+      const totalRiddles = DATA[kidKey].riddles.length;
+      const validOrder = Array.isArray(saved.riddleOrder) && saved.riddleOrder.length === totalRiddles
+        ? saved.riddleOrder
+        : createShuffledOrder(totalRiddles);
+      const validPos = typeof saved.riddlePos === "number" && saved.riddlePos >= 0 && saved.riddlePos < totalRiddles
+        ? saved.riddlePos
+        : 0;
+
+      // 檢查是否跨過週一，若是則自動刷新本週任務勾選，但保留星星數
+      const thisWeek = getCurrentWeekKey();
+      const isSameWeek = saved.questWeekKey === thisWeek;
+
+      return {
+        stars: typeof saved.stars === "number" ? saved.stars : 0,
+        riddleOrder: validOrder,
+        riddlePos: validPos,
+        spokenIds: saved.spokenIds || {},
+        questWeekKey: thisWeek,
+        questIds: isSameWeek ? (saved.questIds || {}) : {}
       };
     }
 
@@ -922,15 +1547,15 @@
           const parsed = JSON.parse(raw);
           return {
             lastKid: parsed.lastKid || "cola",
-            cola: { ...defaultKidState(), ...(parsed.cola || {}) },
-            burger: { ...defaultKidState(), ...(parsed.burger || {}) }
+            cola: normalizeKidState("cola", parsed.cola),
+            burger: normalizeKidState("burger", parsed.burger)
           };
         }
       } catch (e) {}
       return {
         lastKid: "cola",
-        cola: defaultKidState(),
-        burger: defaultKidState()
+        cola: defaultKidState("cola"),
+        burger: defaultKidState("burger")
       };
     }
 
@@ -941,7 +1566,6 @@
       } catch (e) {}
     }
 
-    // 音效（內建 Web Audio API 清脆提示音，無需外部檔案）
     function playChime(type = "ok") {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -970,7 +1594,6 @@
       } catch (e) {}
     }
 
-    // 英文語音朗讀
     function speakText(text, rate = 0.85) {
       if (!("speechSynthesis" in window)) {
         alert("此瀏覽器不支援語音朗讀功能");
@@ -1007,10 +1630,11 @@
       }
     }
 
-    // 切換孩子
     function switchKid(kid) {
       window.speechSynthesis && window.speechSynthesis.cancel();
       currentKid = kid;
+      // 切換孩子時也順便確認週次是否已更新
+      state[kid] = normalizeKidState(kid, state[kid]);
       saveState();
 
       document.body.className = kid === "burger" ? "mode-burger" : "mode-cola";
@@ -1023,7 +1647,6 @@
       renderQuests();
     }
 
-    // 切換分頁
     function switchTab(tab) {
       window.speechSynthesis && window.speechSynthesis.cancel();
       document.querySelectorAll(".tab-btn").forEach(b => {
@@ -1034,16 +1657,24 @@
       });
     }
 
-    // --- 1. 猜謎邏輯 ---
+    // --- 1. 30 題隨機猜謎邏輯 ---
+    function getCurrentRiddleItem() {
+      const list = DATA[currentKid].riddles;
+      const ks = state[currentKid];
+      const realIdx = ks.riddleOrder[ks.riddlePos % list.length];
+      return list[realIdx];
+    }
+
     function renderRiddle() {
       const list = DATA[currentKid].riddles;
-      const idx = state[currentKid].riddleIdx % list.length;
-      const item = list[idx];
+      const ks = state[currentKid];
+      const pos = ks.riddlePos % list.length;
+      const item = getCurrentRiddleItem();
 
       hintVisible = false;
       riddleSolved = false;
 
-      document.getElementById("riddleProgress").textContent = `第 ${idx + 1} / ${list.length} 題`;
+      document.getElementById("riddleProgress").textContent = `隨機題庫：第 ${pos + 1} / ${list.length} 題`;
       document.getElementById("riddleQuestion").textContent = item.q;
       const hintBox = document.getElementById("riddleHint");
       hintBox.textContent = "💡 中文提示：" + item.hint;
@@ -1053,9 +1684,19 @@
       fb.className = "feedback-banner";
       document.getElementById("nextRiddleBtn").style.display = "none";
 
+      // 動態打亂 4 個選項順序，避免孩子背位置
+      const indexedOptions = item.options.map((opt, origIdx) => ({
+        ...opt,
+        isCorrect: origIdx === item.answer
+      }));
+      for (let i = indexedOptions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexedOptions[i], indexedOptions[j]] = [indexedOptions[j], indexedOptions[i]];
+      }
+
       const grid = document.getElementById("riddleOptions");
       grid.innerHTML = "";
-      item.options.forEach((opt, i) => {
+      indexedOptions.forEach(opt => {
         const btn = document.createElement("button");
         btn.className = "opt-btn";
         btn.innerHTML = `
@@ -1063,15 +1704,14 @@
           <span class="opt-en">${opt.en}</span>
           <span class="opt-zh">${opt.zh}</span>
         `;
-        btn.onclick = () => checkRiddleAnswer(i, btn);
+        btn.onclick = () => checkRiddleAnswer(opt, btn);
         grid.appendChild(btn);
       });
     }
 
     function speakRiddle(rate) {
-      const list = DATA[currentKid].riddles;
-      const idx = state[currentKid].riddleIdx % list.length;
-      speakText(list[idx].q, rate);
+      const item = getCurrentRiddleItem();
+      speakText(item.q, rate);
     }
 
     function toggleHint() {
@@ -1079,24 +1719,21 @@
       document.getElementById("riddleHint").classList.toggle("show", hintVisible);
     }
 
-    function checkRiddleAnswer(choiceIdx, btnEl) {
+    function checkRiddleAnswer(opt, btnEl) {
       if (riddleSolved) return;
-      const list = DATA[currentKid].riddles;
-      const idx = state[currentKid].riddleIdx % list.length;
-      const item = list[idx];
 
       const fb = document.getElementById("riddleFeedback");
       const fbText = document.getElementById("feedbackText");
       const nextBtn = document.getElementById("nextRiddleBtn");
 
-      if (choiceIdx === item.answer) {
+      if (opt.isCorrect) {
         riddleSolved = true;
         btnEl.classList.add("correct");
         playChime("ok");
         addStars(2);
-        speakText("Great job! It is " + item.options[choiceIdx].en + "!", 0.9);
+        speakText("Great job! It is " + opt.en + "!", 0.9);
         fb.className = "feedback-banner show ok";
-        fbText.textContent = `🎉 答對了！就是 ${item.options[choiceIdx].en}（+2 ⭐）`;
+        fbText.textContent = `🎉 答對了！就是 ${opt.en}（+2 ⭐）`;
         nextBtn.style.display = "inline-flex";
       } else {
         btnEl.classList.add("wrong");
@@ -1109,7 +1746,21 @@
 
     function nextRiddle() {
       const list = DATA[currentKid].riddles;
-      state[currentKid].riddleIdx = (state[currentKid].riddleIdx + 1) % list.length;
+      const ks = state[currentKid];
+      ks.riddlePos += 1;
+      // 30 題全部玩完一輪後自動重新洗牌
+      if (ks.riddlePos >= list.length) {
+        ks.riddleOrder = createShuffledOrder(list.length);
+        ks.riddlePos = 0;
+      }
+      saveState();
+      renderRiddle();
+    }
+
+    function reshuffleCurrentRiddles() {
+      const list = DATA[currentKid].riddles;
+      state[currentKid].riddleOrder = createShuffledOrder(list.length);
+      state[currentKid].riddlePos = 0;
       saveState();
       renderRiddle();
     }
@@ -1135,7 +1786,9 @@
 
       const listEl = document.getElementById("phraseList");
       listEl.innerHTML = "";
-      scenes[currentScene].items.forEach(p => {
+      currentPhraseList = scenes[currentScene].items;
+
+      currentPhraseList.forEach((p, idx) => {
         const isDone = !!state[currentKid].spokenIds[p.id];
         const card = document.createElement("div");
         card.className = "phrase-card" + (isDone ? " done" : "");
@@ -1143,8 +1796,8 @@
           <div class="phrase-en">${p.en}</div>
           <div class="phrase-zh">${p.zh}</div>
           <div class="phrase-actions">
-            <button class="btn btn-soft" onclick="speakText(\`${p.en.replace(/`/g, "")}\`, 0.62)">🐢 慢速唸</button>
-            <button class="btn btn-primary" onclick="speakText(\`${p.en.replace(/`/g, "")}\`, 0.9)">🐰 正常唸</button>
+            <button class="btn btn-soft" onclick="speakPhrase(${idx}, 0.62)">🐢 慢速唸</button>
+            <button class="btn btn-primary" onclick="speakPhrase(${idx}, 0.9)">🐰 正常唸</button>
             <button class="btn ${isDone ? "btn-gray" : "btn-soft"}" onclick="markPhraseDone('${p.id}')">
               ${isDone ? "✅ 已跟讀 (+1⭐)" : "🎤 我唸完了！"}
             </button>
@@ -1152,6 +1805,12 @@
         `;
         listEl.appendChild(card);
       });
+    }
+
+    function speakPhrase(idx, rate) {
+      if (currentPhraseList[idx]) {
+        speakText(currentPhraseList[idx].en, rate);
+      }
     }
 
     function markPhraseDone(id) {
@@ -1165,9 +1824,20 @@
       }
     }
 
-    // --- 3. 一週任務 + 5 分鐘計時器 ---
+    // --- 3. 每週自動刷新任務 + 5 分鐘計時器 ---
     function renderQuests() {
+      // 每次渲染任務時再次確認是否跨週
+      const thisWeek = getCurrentWeekKey();
+      if (state[currentKid].questWeekKey !== thisWeek) {
+        state[currentKid].questWeekKey = thisWeek;
+        state[currentKid].questIds = {};
+        saveState();
+      }
+
       const list = DATA[currentKid].quests;
+      const doneCount = list.filter(q => !!state[currentKid].questIds[q.id]).length;
+      document.getElementById("weekProgressText").textContent = `${doneCount} / ${list.length}`;
+
       const el = document.getElementById("questList");
       el.innerHTML = "";
 
@@ -1243,14 +1913,13 @@
     }
 
     function resetCurrentKidProgress() {
-      if (confirm(`確定要清除「${DATA[currentKid].name}」目前的星星與打卡紀錄嗎？`)) {
-        state[currentKid] = defaultKidState();
+      if (confirm(`確定要清除「${DATA[currentKid].name}」目前的星星與進度嗎？`)) {
+        state[currentKid] = defaultKidState(currentKid);
         saveState();
         switchKid(currentKid);
       }
     }
 
-    // 初始化
     switchKid(currentKid);
   </script>
 </body>
