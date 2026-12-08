@@ -360,6 +360,51 @@
     }
 
     /* 生活口語跟讀樣式 */
+    .speak-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .speak-stat {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .speak-stat strong {
+      color: var(--primary-dark);
+    }
+
+    .speak-toolbar-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-action-btn {
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mini-action-btn.playing {
+      background: var(--primary);
+      color: #fff;
+    }
+
     .scene-pills {
       display: flex;
       gap: 8px;
@@ -396,6 +441,7 @@
       border-radius: 16px;
       padding: 15px;
       margin-bottom: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .phrase-card.done {
@@ -403,11 +449,28 @@
       background: #f0fdf4;
     }
 
+    .phrase-card.speaking-now {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .phrase-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
     .phrase-en {
-      font-size: 1.16rem;
+      font-size: 1.15rem;
       font-weight: 800;
       color: var(--text);
       margin-bottom: 4px;
+      line-height: 1.4;
     }
 
     .phrase-zh {
@@ -422,7 +485,7 @@
       gap: 8px;
     }
 
-    /* 5分鐘計時器與一週任務 */
+    /* 5分鐘計時器與多週輪替任務 */
     .timer-box {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
@@ -469,23 +532,47 @@
       border-color: #fff;
     }
 
-    .week-status-bar {
+    .week-banner {
+      background: #fff;
+      border: 1.5px solid var(--primary-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .week-banner-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
     }
 
-    .week-status-bar span.highlight {
-      color: var(--primary-dark);
+    .week-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .week-pill {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      border-radius: 10px;
+      padding: 6px 4px;
+      font-size: 0.78rem;
       font-weight: 800;
+      cursor: pointer;
+    }
+
+    .week-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
     }
 
     .quest-item {
@@ -503,7 +590,7 @@
     .quest-item.checked {
       background: #f8fafc;
       border-color: #cbd5e1;
-      opacity: 0.78;
+      opacity: 0.82;
     }
 
     .quest-check {
@@ -540,6 +627,33 @@
       font-size: 0.88rem;
       color: var(--muted);
       line-height: 1.45;
+    }
+
+    .challenge-box {
+      margin-top: 8px;
+      background: var(--primary-soft);
+      border: 1px dashed var(--primary);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .challenge-btn {
+      background: #fff;
+      border: 1px solid var(--primary);
+      color: var(--primary-dark);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .footer-note {
@@ -630,11 +744,21 @@
 
     <!-- 分頁 2：生活情境口語跟讀 -->
     <div class="panel" id="panel-speak">
+      <div class="speak-toolbar">
+        <div class="speak-stat">
+          今日已練：<strong id="todaySpokenCount">0</strong> / 48 句（每日刷新）
+        </div>
+        <div class="speak-toolbar-btns">
+          <button class="mini-action-btn" id="playAllBtn" onclick="togglePlayAllScene()">🔊 本區連播</button>
+          <button class="mini-action-btn" id="rerollRandomBtn" style="display:none;" onclick="rerollDailyFive()">🔄 換 5 句</button>
+        </div>
+      </div>
+
       <div class="scene-pills" id="scenePills"></div>
       <div id="phraseList"></div>
     </div>
 
-    <!-- 分頁 3：每週自動刷新任務 + 5 分鐘計時器 -->
+    <!-- 分頁 3：4 週主題輪替任務 + 5 分鐘計時器 -->
     <div class="panel" id="panel-quest">
       <div class="timer-box">
         <div class="timer-label">⏱️ 每天只要 5 分鐘・專注計時器</div>
@@ -645,21 +769,41 @@
         </div>
       </div>
 
-      <div class="week-status-bar">
-        <span>🔄 每週一自動刷新任務</span>
-        <span>本週完成：<span class="highlight" id="weekProgressText">0 / 7</span></span>
+      <div class="week-banner">
+        <div class="week-banner-top">
+          <span id="weekThemeLabel">🔄 每週一自動換新主題</span>
+          <span>本週完成：<strong id="weekProgressText">0 / 7</strong></span>
+        </div>
+        <div class="week-pills" id="weekPills"></div>
       </div>
 
       <div id="questList"></div>
     </div>
 
     <div class="footer-note">
-      題庫採隨機洗牌出題，每週任務於週一自動更新（星星永久保留）<br/>
+      每週一自動刷新任務並切換 4 週主題課表，星星總數永久保留<br/>
       <button class="reset-link" onclick="resetCurrentKidProgress()">清除目前孩子的星星與進度</button>
     </div>
   </div>
 
   <script>
+    const CHALLENGE_POOLS = {
+      cola: [
+        "🎯 今日小挑戰：找出家裡 3 樣 RED（紅色）的東西，用英文說出來！",
+        "🎯 今日小挑戰：找出家裡 3 樣 BLUE（藍色）的東西，用英文說出來！",
+        "🎯 今日小挑戰：找出家裡 3 樣 YELLOW（黃色）的東西，用英文說出來！",
+        "🎯 今日小挑戰：用英文說出 3 種你喜歡的動物（例如 dog / cat / bird）！",
+        "🎯 今日小挑戰：拍拍手數數看，用英文從 1 數到 10（One to ten）！"
+      ],
+      burger: [
+        "🎯 今日小挑戰：用英文說出 3 個棒球相關詞彙，並試著拼出其中一個！",
+        "🎯 今日小挑戰：挑家裡一樣物品，用 2 句英文形容它的顏色與用途！",
+        "🎯 今日小挑戰：用英文說出今天最喜歡的 2 件事（I like ... because ...）！",
+        "🎯 今日小挑戰：用英文數出 5 個你今天看到的物品名稱！",
+        "🎯 今日小挑戰：想一個你最喜歡的音樂或舞步，用 1 句英文介紹它！"
+      ]
+    };
+
     const DATA = {
       cola: {
         name: "小可樂",
@@ -996,13 +1140,20 @@
           }
         ],
         scenes: {
+          daily5: {
+            label: "🎲 今日隨機 5 句",
+            isRandom: true,
+            items: []
+          },
           dinner: {
-            label: "🍽️ 吃飯時間",
+            label: "🍽️ 吃飯與點心",
             items: [
               { id: "c_d1", en: "I'm hungry!", zh: "我肚子餓了！" },
               { id: "c_d2", en: "Yummy! I like it.", zh: "好好吃！我喜歡。" },
               { id: "c_d3", en: "Water, please.", zh: "請給我水。" },
-              { id: "c_d4", en: "Thank you, Mommy!", zh: "謝謝媽媽！" }
+              { id: "c_d4", en: "More rice, please.", zh: "請再給我一點飯。" },
+              { id: "c_d5", en: "I'm full now.", zh: "我現在吃飽了。" },
+              { id: "c_d6", en: "Thank you for dinner!", zh: "謝謝晚餐！" }
             ]
           },
           play: {
@@ -1011,57 +1162,128 @@
               { id: "c_p1", en: "Look at my LEGO castle!", zh: "看我的樂高城堡！" },
               { id: "c_p2", en: "Let's build a spaceship!", zh: "我們來蓋一艘太空船吧！" },
               { id: "c_p3", en: "Pikachu, I choose you!", zh: "皮卡丘，就決定是你了！" },
-              { id: "c_p4", en: "Let's play together!", zh: "我們一起玩吧！" }
+              { id: "c_p4", en: "Pass me the red brick, please.", zh: "請遞給我那塊紅色積木。" },
+              { id: "c_p5", en: "It's your turn!", zh: "輪到你了！" },
+              { id: "c_p6", en: "Let's play together!", zh: "我們一起玩吧！" }
             ]
           },
           bath: {
-            label: "🛁 洗澡時間",
+            label: "🛁 洗澡與刷牙",
             items: [
               { id: "c_b1", en: "Time for a bath!", zh: "洗澡時間到！" },
-              { id: "c_b2", en: "Wash my hands.", zh: "洗洗手。" },
-              { id: "c_b3", en: "So warm and nice!", zh: "好溫暖好舒服！" }
+              { id: "c_b2", en: "Wash my hands with soap.", zh: "用肥皂洗洗手。" },
+              { id: "c_b3", en: "The water is so warm!", zh: "水好溫暖喔！" },
+              { id: "c_b4", en: "Brush my teeth.", zh: "刷刷我的牙齒。" },
+              { id: "c_b5", en: "Dry my hair with a towel.", zh: "用毛巾擦乾頭髮。" },
+              { id: "c_b6", en: "I'm super clean now!", zh: "我現在超級乾淨了！" }
             ]
           },
           tidy: {
-            label: "🧸 收玩具",
+            label: "🧸 收玩具與整理",
             items: [
               { id: "c_t1", en: "Clean up, clean up!", zh: "收乾淨、收乾淨！" },
               { id: "c_t2", en: "Put the LEGO bricks in the box.", zh: "把樂高積木放進盒子裡。" },
-              { id: "c_t3", en: "All done!", zh: "全部完成了！" }
+              { id: "c_t3", en: "Pick up the toys on the floor.", zh: "把地板上的玩具撿起來。" },
+              { id: "c_t4", en: "Put my shoes on the rack.", zh: "把我的鞋子放上鞋架。" },
+              { id: "c_t5", en: "Let me help you!", zh: "讓我來幫你！" },
+              { id: "c_t6", en: "All done!", zh: "全部完成了！" }
             ]
           },
           morning: {
-            label: "☀️ 早上上學",
+            label: "☀️ 起床與上學",
             items: [
-              { id: "c_m1", en: "Good morning!", zh: "早安！" },
-              { id: "c_m2", en: "Put on my shoes.", zh: "穿上我的鞋子。" },
-              { id: "c_m3", en: "Let's go to school!", zh: "我們去上學吧！" }
+              { id: "c_m1", en: "Good morning, Mommy and Daddy!", zh: "爸爸媽媽早安！" },
+              { id: "c_m2", en: "Time to wake up!", zh: "起床時間到了！" },
+              { id: "c_m3", en: "Put on my socks and shoes.", zh: "穿上我的襪子和鞋子。" },
+              { id: "c_m4", en: "Where is my backpack?", zh: "我的書包在哪裡？" },
+              { id: "c_m5", en: "I'm ready to go!", zh: "我準備好出門了！" },
+              { id: "c_m6", en: "See you after school!", zh: "放學後見！" }
             ]
           },
-          polite: {
-            label: "🌟 禮貌與心情",
+          outside: {
+            label: "🚗 搭車與公園玩",
             items: [
-              { id: "c_e1", en: "I'm happy today!", zh: "我今天好開心！" },
-              { id: "c_e2", en: "Excuse me.", zh: "不好意思／借過一下。" },
-              { id: "c_e3", en: "You're welcome!", zh: "不客氣！" }
+              { id: "c_o1", en: "Buckle up my seat belt!", zh: "繫好我的安全帶！" },
+              { id: "c_o2", en: "Look out the window!", zh: "看窗外！" },
+              { id: "c_o3", en: "Let's go to the park!", zh: "我們去公園吧！" },
+              { id: "c_o4", en: "Push me higher on the swing!", zh: "盪鞦韆推高一點！" },
+              { id: "c_o5", en: "Watch me run fast!", zh: "看我跑超快！" },
+              { id: "c_o6", en: "I'm thirsty. Can I have water?", zh: "我口渴了，可以喝水嗎？" }
+            ]
+          },
+          feelings: {
+            label: "😊 心情與禮貌",
+            items: [
+              { id: "c_e1", en: "I'm so happy today!", zh: "我今天好開心！" },
+              { id: "c_e2", en: "Help me, please.", zh: "請幫幫我。" },
+              { id: "c_e3", en: "Excuse me.", zh: "不好意思／借過一下。" },
+              { id: "c_e4", en: "I'm sorry.", zh: "對不起。" },
+              { id: "c_e5", en: "You're welcome!", zh: "不客氣！" },
+              { id: "c_e6", en: "I love you!", zh: "我愛你！" }
             ]
           },
           bed: {
-            label: "🌙 睡前晚安",
+            label: "🌙 睡前與晚安",
             items: [
               { id: "c_s1", en: "I'm sleepy.", zh: "我想睡覺了。" },
-              { id: "c_s2", en: "Good night! Sweet dreams.", zh: "晚安！祝你有個好夢。" }
+              { id: "c_s2", en: "Read me a bedtime story, please.", zh: "請念一個睡前故事給我聽。" },
+              { id: "c_s3", en: "Turn off the light.", zh: "把燈關掉。" },
+              { id: "c_s4", en: "Hug me tight!", zh: "緊緊抱抱我！" },
+              { id: "c_s5", en: "Good night!", zh: "晚安！" },
+              { id: "c_s6", en: "Sweet dreams!", zh: "祝你有個好夢！" }
             ]
           }
         },
-        quests: [
-          { id: "cq1", day: "週一 Mon", title: "🎵 韻律洗耳朵", desc: "打開 Super Star L1 或 Cool ABC 1 播放器，邊聽歌曲邊拍手抓節奏 5 分鐘。" },
-          { id: "cq2", day: "週二 Tue", title: "🧱 樂高英文任務", desc: "拿 3 塊不同顏色的樂高，用英文說出它們的顏色（red / blue / yellow）！" },
-          { id: "cq3", day: "週三 Wed", title: "⚡ 寶可夢快閃說", desc: "挑一隻最喜歡的寶可夢，用英文說出牠的顏色和一句話（如 Yellow and fast!）。" },
-          { id: "cq4", day: "週四 Thu", title: "🗣️ 生活口語跟讀", desc: "到「生活口語」分頁，練習唸完「樂高與寶可夢」的 4 句英文。" },
-          { id: "cq5", day: "週五 Fri", title: "🚂 單字火車衝刺", desc: "打開「單字火車 Super Star Level 1」玩 5 分鐘，複習本週單字。" },
-          { id: "cq6", day: "週六 Sat", title: "📺 英文短片時間", desc: "看 5 分鐘英文卡通（如 Peppa Pig 或 Pokémon 短片），指出 3 個聽懂的單字。" },
-          { id: "cq7", day: "週日 Sun", title: "🕵️ 30題猜謎擂台", desc: "在「30題猜謎」答對 3 題，幫自己賺進星星！" }
+        // 4 套每週主題課表自動輪替
+        weekPlans: [
+          {
+            themeName: "W1 樂高＆節奏週",
+            quests: [
+              { id: "cq1", day: "週一 Mon", title: "🎵 韻律洗耳朵", desc: "播放 Super Star L1 或 Cool ABC 1 歌曲 5 分鐘，邊聽邊拍手抓節奏。" },
+              { id: "cq2", day: "週二 Tue", title: "🧱 樂高顏色挑戰", desc: "拿樂高積木練習說出顏色，點下方按鈕抽今天的指定顏色！" },
+              { id: "cq3", day: "週三 Wed", title: "🎨 聽指令畫畫", desc: "聽指令畫圖：Draw a big yellow kite.（畫一隻大大的黃色風箏）。" },
+              { id: "cq4", day: "週四 Thu", title: "🗣️ 今日隨機 5 句", desc: "到「生活口語」點「今日隨機 5 句」，跟著慢速語音把 5 句全部唸一遍。" },
+              { id: "cq5", day: "週五 Fri", title: "🚂 單字火車衝刺", desc: "打開「單字火車 Super Star Level 1」玩 5 分鐘，複習本週單字。" },
+              { id: "cq6", day: "週六 Sat", title: "📺 英文短片時間", desc: "看 5 分鐘英文卡通（如 Peppa Pig），指出 3 個聽得懂的單字。" },
+              { id: "cq7", day: "週日 Sun", title: "🕵️ 30題猜謎擂台", desc: "在「30題猜謎」答對 3 題，幫自己賺進星星！" }
+            ]
+          },
+          {
+            themeName: "W2 寶可夢＆尋寶週",
+            quests: [
+              { id: "cq1", day: "週一 Mon", title: "⚡ 寶可夢快閃說", desc: "挑一隻寶可夢，用英文說出牠的顏色和一句話（如 Yellow and fast!）。" },
+              { id: "cq2", day: "週二 Tue", title: "🔍 房間英文尋寶", desc: "抽一個小挑戰，在房間裡找出對應的東西並說出英文！" },
+              { id: "cq3", day: "週三 Wed", title: "🎧 洗耳朵跟讀", desc: "播放 Cool ABC 1 單元音檔 5 分鐘，跟著複誦 2 個你最喜歡的詞。" },
+              { id: "cq4", day: "週四 Thu", title: "🧸 收玩具英文指令", desc: "收玩具時大聲說出 Clean up! 或 Put it in the box!" },
+              { id: "cq5", day: "週五 Fri", title: "🚂 單字火車二連發", desc: "玩「單字火車 Level 1」5 分鐘，挑戰不看中文提示選答案。" },
+              { id: "cq6", day: "週六 Sat", title: "🌳 戶外散步看英文", desc: "出門散步或去公園時，用英文指出看到的樹木、太陽或車子。" },
+              { id: "cq7", day: "週日 Sun", title: "⭐ 週末猜謎大闖關", desc: "在「30題猜謎」完成 4 題，看看能不能一次就猜對！" }
+            ]
+          },
+          {
+            themeName: "W3 動物＆故事週",
+            quests: [
+              { id: "cq1", day: "週一 Mon", title: "🐾 動物聲音模仿", desc: "抽小挑戰說動物英文，順便學牠們的叫聲（Woof / Meow / Tweet）！" },
+              { id: "cq2", day: "週二 Tue", title: "🎵 歌曲大合唱", desc: "播放 Super Star L1 律動歌曲 5 分鐘，跟著唱出會的單字。" },
+              { id: "cq3", day: "週三 Wed", title: "🧱 樂高故事接龍", desc: "用樂高拼出一個小場景，用 1 句英文介紹它（例如 A red car!）。" },
+              { id: "cq4", day: "週四 Thu", title: "🍽️ 餐桌禮貌句", desc: "吃飯或喝水時，練習說 Water, please. 或 Yummy! Thank you!" },
+              { id: "cq5", day: "週五 Fri", title: "🚂 單字火車複習", desc: "玩「單字火車 Level 1」5 分鐘，複習這週學到的單字。" },
+              { id: "cq6", day: "週六 Sat", title: "📖 英文繪本 5 分鐘", desc: "翻一本英文繪本或聽故事音檔 5 分鐘，指認熟悉的圖案。" },
+              { id: "cq7", day: "週日 Sun", title: "🕵️ 猜謎擂台挑戰", desc: "在「30題猜謎」答對 3 題，累積更多星星！" }
+            ]
+          },
+          {
+            themeName: "W4 生活＆挑戰週",
+            quests: [
+              { id: "cq1", day: "週一 Mon", title: "🔢 英文數字拍手", desc: "抽小挑戰完成數字或顏色任務，拍手節奏要跟上喔！" },
+              { id: "cq2", day: "週二 Tue", title: "🗣️ 生活情境連播", desc: "到「生活口語」按「本區連播」，跟著語音練習整組句子。" },
+              { id: "cq3", day: "週三 Wed", title: "🎧 洗耳朵安靜聽", desc: "睡前或休息時播放 Super Star L1 5 分鐘，放鬆聽英文。" },
+              { id: "cq4", day: "週四 Thu", title: "🌙 睡前晚安英文", desc: "睡前對爸爸媽媽說 Good night! Sweet dreams!" },
+              { id: "cq5", day: "週五 Fri", title: "🚂 單字火車衝刺", desc: "玩「單字火車 Level 1」5 分鐘，挑戰拿高分！" },
+              { id: "cq6", day: "週六 Sat", title: "📺 英文短片看一看", desc: "看 5 分鐘英文短片，跟家人分享 2 個聽到的英文詞。" },
+              { id: "cq7", day: "週日 Sun", title: "🏆 週日星星衝刺", desc: "在「30題猜謎」答對 3 題，迎接下一個新主題週！" }
+            ]
+          }
         ]
       },
 
@@ -1400,98 +1622,195 @@
           }
         ],
         scenes: {
+          daily5: {
+            label: "🎲 今日隨機 5 句",
+            isRandom: true,
+            items: []
+          },
           dinner: {
-            label: "🍽️ 吃飯時間",
+            label: "🍽️ 餐桌與點餐",
             items: [
               { id: "b_d1", en: "What's for dinner tonight?", zh: "今晚吃什麼？" },
               { id: "b_d2", en: "Could you pass me the bowl, please?", zh: "可以幫我遞一下碗嗎？" },
               { id: "b_d3", en: "This tastes amazing!", zh: "這道菜吃起來超讚！" },
-              { id: "b_d4", en: "I'm full. Thank you for dinner!", zh: "我吃飽了，謝謝晚餐！" }
+              { id: "b_d4", en: "I would like to order this, please.", zh: "我想要點這道餐點，謝謝。" },
+              { id: "b_d5", en: "Could I have a glass of water?", zh: "可以給我一杯水嗎？" },
+              { id: "b_d6", en: "I'm full. Thank you for dinner!", zh: "我吃飽了，謝謝晚餐！" }
             ]
           },
           baseball: {
-            label: "⚾ 棒球練習",
+            label: "⚾ 棒球訓練與比賽",
             items: [
               { id: "b_bb1", en: "Let's play catch outside!", zh: "我們去外面傳接球吧！" },
               { id: "b_bb2", en: "Nice catch! Way to go!", zh: "接得好！太棒了！" },
               { id: "b_bb3", en: "Keep your eye on the ball.", zh: "眼睛盯緊球。" },
-              { id: "b_bb4", en: "What a huge home run!", zh: "好大一支全壘打！" }
+              { id: "b_bb4", en: "Step up to home plate!", zh: "站上本壘板準備打擊！" },
+              { id: "b_bb5", en: "What a huge home run!", zh: "好大一支全壘打！" },
+              { id: "b_bb6", en: "Can we check the score of the game?", zh: "我們可以看一下比賽比數嗎？" }
             ]
           },
           music: {
-            label: "🕺 音樂與MJ",
+            label: "🕺 音樂、鋼琴與MJ",
             items: [
               { id: "b_m1", en: "Turn up the music!", zh: "把音樂開大聲一點！" },
               { id: "b_m2", en: "This beat is so cool!", zh: "這個節奏超酷的！" },
               { id: "b_m3", en: "Watch me do the Moonwalk!", zh: "看我跳月球漫步！" },
-              { id: "b_m4", en: "Let's practice the piano now.", zh: "現在來練鋼琴吧。" }
-            ]
-          },
-          bath: {
-            label: "🛁 洗澡時間",
-            items: [
-              { id: "b_b1", en: "I'm going to take a shower now.", zh: "我現在要去沖澡了。" },
-              { id: "b_b2", en: "The water is a little too hot.", zh: "水有一點太燙了。" },
-              { id: "b_b3", en: "I'm all clean and ready for bed.", zh: "我洗乾淨準備睡覺了。" }
-            ]
-          },
-          tidy: {
-            label: "🧸 收拾房間",
-            items: [
-              { id: "b_t1", en: "Let's put all the toys back in the bin.", zh: "我們把所有玩具放回收納箱吧。" },
-              { id: "b_t2", en: "Where should I put my baseball glove?", zh: "我的棒球手套要放哪裡？" },
-              { id: "b_t3", en: "Everything is neat and tidy now.", zh: "現在所有東西都整整齊齊了。" }
+              { id: "b_m4", en: "Let's practice the piano now.", zh: "現在來練鋼琴吧。" },
+              { id: "b_m5", en: "I can play this song without looking!", zh: "我可以不看譜彈這首歌！" },
+              { id: "b_m6", en: "Who is your favorite singer?", zh: "誰是你最喜歡的歌手？" }
             ]
           },
           school: {
-            label: "🏫 學校與外出",
+            label: "🏫 學校生活與功課",
             items: [
               { id: "b_sc1", en: "Did you pack your backpack?", zh: "你書包收好了嗎？" },
-              { id: "b_sc2", en: "I would like to order this, please.", zh: "我想要點這個，謝謝。" },
-              { id: "b_sc3", en: "Can we check the score of the game?", zh: "我們可以看一下比賽比數嗎？" }
+              { id: "b_sc2", en: "I already finished my homework!", zh: "我已經寫完功課了！" },
+              { id: "b_sc3", en: "What was the best part of your day?", zh: "今天最棒的事情是什麼？" },
+              { id: "b_sc4", en: "We played baseball during recess.", zh: "我們下課時間打了棒球。" },
+              { id: "b_sc5", en: "Could you help me check this question?", zh: "可以幫我檢查這一題嗎？" },
+              { id: "b_sc6", en: "I have a test tomorrow.", zh: "我明天有一個測驗。" }
             ]
           },
-          bed: {
-            label: "🌙 睡前聊天",
+          bath: {
+            label: "🛁 洗澡與睡前作息",
             items: [
-              { id: "b_s1", en: "Today was a great day!", zh: "今天是很棒的一天！" },
-              { id: "b_s2", en: "See you tomorrow morning!", zh: "明天早上見！" }
+              { id: "b_b1", en: "I'm going to take a shower now.", zh: "我現在要去沖澡了。" },
+              { id: "b_b2", en: "The water is a little too hot.", zh: "水有一點太燙了。" },
+              { id: "b_b3", en: "I'm all clean and ready for bed.", zh: "我洗乾淨準備睡覺了。" },
+              { id: "b_b4", en: "Don't forget to set the alarm.", zh: "別忘了設鬧鐘。" },
+              { id: "b_b5", en: "Today was a great day!", zh: "今天是很棒的一天！" },
+              { id: "b_b6", en: "See you tomorrow morning!", zh: "明天早上見！" }
+            ]
+          },
+          tidy: {
+            label: "🧹 收拾房間與家事",
+            items: [
+              { id: "b_t1", en: "Let's put all the toys back in the bin.", zh: "我們把所有玩具放回收納箱吧。" },
+              { id: "b_t2", en: "Where should I put my baseball glove?", zh: "我的棒球手套要放哪裡？" },
+              { id: "b_t3", en: "I'll help take out the trash.", zh: "我來幫忙倒垃圾。" },
+              { id: "b_t4", en: "Let me wipe the dining table.", zh: "讓我來擦餐桌。" },
+              { id: "b_t5", en: "Put your dirty clothes in the hamper.", zh: "把髒衣服放進洗衣籃。" },
+              { id: "b_t6", en: "Everything is neat and tidy now.", zh: "現在所有東西都整整齊齊了。" }
+            ]
+          },
+          travel: {
+            label: "✈️ 旅遊與搭車出遊",
+            items: [
+              { id: "b_tr1", en: "Are we almost there yet?", zh: "我們快到了嗎？" },
+              { id: "b_tr2", en: "How long does it take to get there?", zh: "到那裡大概要多久？" },
+              { id: "b_tr3", en: "Let's take a family photo here!", zh: "我們在這裡拍張全家福吧！" },
+              { id: "b_tr4", en: "Excuse me, where is the restroom?", zh: "不好意思，請問洗手間在哪裡？" },
+              { id: "b_tr5", en: "Look at the view from the window!", zh: "看窗外的風景！" },
+              { id: "b_tr6", en: "This trip is so much fun!", zh: "這趟旅行太好玩了！" }
+            ]
+          },
+          opinions: {
+            label: "💬 表達意見與情緒",
+            items: [
+              { id: "b_op1", en: "That's a great idea!", zh: "那是個好主意！" },
+              { id: "b_op2", en: "I'm a little tired today.", zh: "我今天有一點累。" },
+              { id: "b_op3", en: "Don't worry, I can handle it.", zh: "別擔心，我可以處理。" },
+              { id: "b_op4", en: "Can we talk about it later?", zh: "我們可以等一下再討論嗎？" },
+              { id: "b_op5", en: "I'm really excited about the weekend!", zh: "我對週末超級期待！" },
+              { id: "b_op6", en: "Thank you for helping me out.", zh: "謝謝你幫我解決問題。" }
             ]
           }
         },
-        quests: [
-          { id: "bq1", day: "週一 Mon", title: "🎧 L4 課文抓關鍵字", desc: "播放 Super Star L4 對話 1 遍，試著抓出並複誦 2 個聽懂的句子。" },
-          { id: "bq2", day: "週二 Tue", title: "⚾ 棒球英文小主播", desc: "用英文說出 3 個棒球單字（如 bat / glove / home run）並造一個短句。" },
-          { id: "bq3", day: "週三 Wed", title: "🕺 MJ 英文歌詞聽力", desc: "聽一段 Michael Jackson 經典歌曲（如 Beat It 或 Heal the World），抓出 2 個聽懂的英文詞。" },
-          { id: "bq4", day: "週四 Thu", title: "🗣️ 生活情境對話", desc: "到「生活口語」分頁，用正常語速跟讀完「棒球練習」或「音樂與MJ」4 句話。" },
-          { id: "bq5", day: "週五 Fri", title: "🚂 L4 單字火車計時", desc: "挑戰 Super Star Level 4 單字火車 5 分鐘，測試自己能連對幾題。" },
-          { id: "bq6", day: "週六 Sat", title: "🏟️ 運動英文精華", desc: "看 5 分鐘 MLB 精華短片，學 1 個英文轉播詞（如 Safe! / Strike out!）。" },
-          { id: "bq7", day: "週日 Sun", title: "🕵️ 30題猜謎挑戰", desc: "完成「30題猜謎」至少 4 題，看看能不能一次就猜對！" }
+        // 4 套每週主題課表自動輪替
+        weekPlans: [
+          {
+            themeName: "W1 棒球＆節奏週",
+            quests: [
+              { id: "bq1", day: "週一 Mon", title: "🎧 L4 課文抓關鍵字", desc: "播放 Super Star L4 對話 1 遍，試著抓出並複誦 2 個聽懂的句子。" },
+              { id: "bq2", day: "週二 Tue", title: "⚾ 棒球英文小主播", desc: "抽一個小挑戰完成棒球或英文形容任務！" },
+              { id: "bq3", day: "週三 Wed", title: "🕺 MJ 英文歌詞聽力", desc: "聽一段 Michael Jackson 經典歌曲，抓出 2 個聽懂的英文詞。" },
+              { id: "bq4", day: "週四 Thu", title: "🗣️ 今日隨機 5 句", desc: "到「生活口語」點「今日隨機 5 句」，用正常語速流暢跟讀完 5 句話。" },
+              { id: "bq5", day: "週五 Fri", title: "🚂 L4 單字火車計時", desc: "挑戰 Super Star Level 4 單字火車 5 分鐘，測試自己能連對幾題。" },
+              { id: "bq6", day: "週六 Sat", title: "🏟️ 運動英文精華", desc: "看 5 分鐘 MLB 精華短片，學 1 個英文轉播詞（如 Safe! / Strike out!）。" },
+              { id: "bq7", day: "週日 Sun", title: "🕵️ 30題猜謎挑戰", desc: "完成「30題猜謎」至少 4 題，看看能不能一次就猜對！" }
+            ]
+          },
+          {
+            themeName: "W2 舞台＆表達週",
+            quests: [
+              { id: "bq1", day: "週一 Mon", title: "🎤 舞台英文造句", desc: "用英文說出 2 句關於音樂、舞蹈或表演的想法。" },
+              { id: "bq2", day: "週二 Tue", title: "💬 表達意見練習", desc: "抽一個小挑戰，用完整的英文句子回答問題！" },
+              { id: "bq3", day: "週三 Wed", title: "🎹 鋼琴＆英文節奏", desc: "練琴或聽歌前，用英文說出今天想練哪一首曲子或節奏。" },
+              { id: "bq4", day: "週四 Thu", title: "🗣️ 本區連播跟讀", desc: "到「生活口語」挑一個情境按「本區連播」，跟著語音開口練。" },
+              { id: "bq5", day: "週五 Fri", title: "🚂 L4 單字火車衝刺", desc: "玩 Super Star Level 4 單字火車 5 分鐘，挑戰縮短作答時間。" },
+              { id: "bq6", day: "週六 Sat", title: "📺 英文短片無字幕聽", desc: "看 5 分鐘喜歡的英文短片，記下 2 個印象最深的單字或片語。" },
+              { id: "bq7", day: "週日 Sun", title: "⭐ 猜謎擂台挑戰", desc: "在「30題猜謎」答對 4 題，幫自己賺進星星！" }
+            ]
+          },
+          {
+            themeName: "W3 實戰＆生活週",
+            quests: [
+              { id: "bq1", day: "週一 Mon", title: "🍽️ 餐桌生活口語", desc: "吃飯或點餐時，試著用英文說出 1～2 句生活句。" },
+              { id: "bq2", day: "週二 Tue", title: "🧭 觀察力英文挑戰", desc: "抽一個小挑戰完成觀察與描述任務！" },
+              { id: "bq3", day: "週三 Wed", title: "🎧 L4 聽力再加強", desc: "聽 Super Star L4 音檔 5 分鐘，試著抓出問句的開頭詞（Who / What / Where）。" },
+              { id: "bq4", day: "週四 Thu", title: "🧹 收拾與家事英文", desc: "整理書包或房間時，用英文說出收拾動作。" },
+              { id: "bq5", day: "週五 Fri", title: "🚂 L4 單字火車複習", desc: "玩 Super Star Level 4 單字火車 5 分鐘，把本週不熟的字再練一次。" },
+              { id: "bq6", day: "週六 Sat", title: "⚾ 棒球戰術詞彙", desc: "看棒球比賽或精華時，用英文說出壘包或守備位置。" },
+              { id: "bq7", day: "週日 Sun", title: "🕵️ 30題猜謎衝刺", desc: "在「30題猜謎」完成 4 題，累積星星！" }
+            ]
+          },
+          {
+            themeName: "W4 進階＆挑戰週",
+            quests: [
+              { id: "bq1", day: "週一 Mon", title: "⚡ 快問快答暖身", desc: "抽一個小挑戰完成快速英文表達！" },
+              { id: "bq2", day: "週二 Tue", title: "🗣️ 今日隨機 5 句", desc: "到「生活口語」點「今日隨機 5 句」，挑戰一次唸順 5 句。" },
+              { id: "bq3", day: "週三 Wed", title: "🕺 MJ 經典時刻", desc: "分享 1 句你對 Michael Jackson 表演或音樂的英文感想。" },
+              { id: "bq4", day: "週四 Thu", title: "🎧 洗耳朵 5 分鐘", desc: "播放 Super Star L4 音檔 5 分鐘，專心聽發音與重音。" },
+              { id: "bq5", day: "週五 Fri", title: "🚂 L4 單字火車高分賽", desc: "挑戰 Super Star Level 4 單字火車 5 分鐘，爭取最高連對紀錄。" },
+              { id: "bq6", day: "週六 Sat", title: "🏟️ 週末英文探索", desc: "看 5 分鐘英文運動或生活短片，學 1 個新單字。" },
+              { id: "bq7", day: "週日 Sun", title: "🏆 週日猜謎擂台", desc: "在「30題猜謎」答對 4 題，準備迎接下一個新循環！" }
+            ]
+          }
         ]
       }
     };
 
-    const STORAGE_KEY = "kids_english_fun_v2";
+    const STORAGE_KEY = "kids_english_fun_v4";
     let state = loadState();
     let currentKid = state.lastKid || "cola";
-    let currentScene = "dinner";
+    let currentScene = "daily5";
+    let viewedWeekIdx = null; // null 表示跟隨系統本週輪替，或讓家長/孩子點選預覽其他週次
     let hintVisible = false;
     let riddleSolved = false;
     let currentPhraseList = [];
+    let playAllTimer = null;
+    let isPlayingAll = false;
 
     let timerSeconds = 300;
     let timerInterval = null;
 
-    // 計算「本週一」日期字串（例如 "2026-12-07"），作為每週自動刷新依據
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
     function getCurrentWeekKey() {
       const now = new Date();
-      const day = now.getDay(); // 0=週日, 1=週一...
+      const day = now.getDay();
       const diffToMonday = day === 0 ? -6 : 1 - day;
       const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
       const y = monday.getFullYear();
       const m = String(monday.getMonth() + 1).padStart(2, "0");
       const d = String(monday.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
+    }
+
+    // 依本週一日期計算 0..3 的循環週次，每週一自動切換
+    function getAutoWeekIndex(kidKey) {
+      const totalPlans = DATA[kidKey].weekPlans.length;
+      const weekKey = getCurrentWeekKey();
+      const [y, m, d] = weekKey.split("-").map(Number);
+      const mondayUtcMs = Date.UTC(y, m - 1, d);
+      const weekNumber = Math.floor(mondayUtcMs / (7 * 24 * 60 * 60 * 1000));
+      return ((weekNumber % totalPlans) + totalPlans) % totalPlans;
     }
 
     function createShuffledOrder(len) {
@@ -1503,15 +1822,41 @@
       return arr;
     }
 
+    function getAllPhrasesForKid(kidKey) {
+      const scenes = DATA[kidKey].scenes;
+      const all = [];
+      Object.keys(scenes).forEach(k => {
+        if (scenes[k].isRandom) return;
+        scenes[k].items.forEach(item => {
+          all.push({ ...item, sceneLabel: scenes[k].label });
+        });
+      });
+      return all;
+    }
+
+    function pickRandomFiveIds(kidKey) {
+      const all = getAllPhrasesForKid(kidKey);
+      const order = createShuffledOrder(all.length).slice(0, 5);
+      return order.map(idx => all[idx].id);
+    }
+
+    function pickRandomChallenge(kidKey) {
+      const pool = CHALLENGE_POOLS[kidKey];
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
     function defaultKidState(kidKey) {
       const totalRiddles = DATA[kidKey].riddles.length;
       return {
         stars: 0,
         riddleOrder: createShuffledOrder(totalRiddles),
         riddlePos: 0,
+        spokenDateKey: getTodayKey(),
         spokenIds: {},
+        dailyFiveIds: pickRandomFiveIds(kidKey),
         questWeekKey: getCurrentWeekKey(),
-        questIds: {}
+        questIds: {},
+        currentChallenge: pickRandomChallenge(kidKey)
       };
     }
 
@@ -1526,7 +1871,9 @@
         ? saved.riddlePos
         : 0;
 
-      // 檢查是否跨過週一，若是則自動刷新本週任務勾選，但保留星星數
+      const today = getTodayKey();
+      const isSameDay = saved.spokenDateKey === today;
+
       const thisWeek = getCurrentWeekKey();
       const isSameWeek = saved.questWeekKey === thisWeek;
 
@@ -1534,9 +1881,14 @@
         stars: typeof saved.stars === "number" ? saved.stars : 0,
         riddleOrder: validOrder,
         riddlePos: validPos,
-        spokenIds: saved.spokenIds || {},
+        spokenDateKey: today,
+        spokenIds: isSameDay ? (saved.spokenIds || {}) : {},
+        dailyFiveIds: (isSameDay && Array.isArray(saved.dailyFiveIds) && saved.dailyFiveIds.length === 5)
+          ? saved.dailyFiveIds
+          : pickRandomFiveIds(kidKey),
         questWeekKey: thisWeek,
-        questIds: isSameWeek ? (saved.questIds || {}) : {}
+        questIds: isSameWeek ? (saved.questIds || {}) : {},
+        currentChallenge: saved.currentChallenge || pickRandomChallenge(kidKey)
       };
     }
 
@@ -1594,7 +1946,7 @@
       } catch (e) {}
     }
 
-    function speakText(text, rate = 0.85) {
+    function speakText(text, rate = 0.85, onEndCallback = null) {
       if (!("speechSynthesis" in window)) {
         alert("此瀏覽器不支援語音朗讀功能");
         return;
@@ -1607,11 +1959,30 @@
       const enVoice = voices.find(v => v.lang.includes("en-US") && (v.name.includes("Samantha") || v.name.includes("Google") || v.default))
                    || voices.find(v => v.lang.startsWith("en"));
       if (enVoice) utter.voice = enVoice;
+      if (onEndCallback) {
+        utter.onend = onEndCallback;
+        utter.onerror = onEndCallback;
+      }
       window.speechSynthesis.speak(utter);
     }
 
     if ("speechSynthesis" in window) {
       window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    function stopPlayAllScene() {
+      isPlayingAll = false;
+      if (playAllTimer) {
+        clearTimeout(playAllTimer);
+        playAllTimer = null;
+      }
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      const btn = document.getElementById("playAllBtn");
+      if (btn) {
+        btn.textContent = "🔊 本區連播";
+        btn.classList.remove("playing");
+      }
+      document.querySelectorAll(".phrase-card.speaking-now").forEach(el => el.classList.remove("speaking-now"));
     }
 
     function addStars(n) {
@@ -1631,9 +2002,9 @@
     }
 
     function switchKid(kid) {
-      window.speechSynthesis && window.speechSynthesis.cancel();
+      stopPlayAllScene();
       currentKid = kid;
-      // 切換孩子時也順便確認週次是否已更新
+      viewedWeekIdx = null;
       state[kid] = normalizeKidState(kid, state[kid]);
       saveState();
 
@@ -1648,7 +2019,7 @@
     }
 
     function switchTab(tab) {
-      window.speechSynthesis && window.speechSynthesis.cancel();
+      stopPlayAllScene();
       document.querySelectorAll(".tab-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.tab === tab);
       });
@@ -1684,7 +2055,6 @@
       fb.className = "feedback-banner";
       document.getElementById("nextRiddleBtn").style.display = "none";
 
-      // 動態打亂 4 個選項順序，避免孩子背位置
       const indexedOptions = item.options.map((opt, origIdx) => ({
         ...opt,
         isCorrect: origIdx === item.answer
@@ -1748,7 +2118,6 @@
       const list = DATA[currentKid].riddles;
       const ks = state[currentKid];
       ks.riddlePos += 1;
-      // 30 題全部玩完一輪後自動重新洗牌
       if (ks.riddlePos >= list.length) {
         ks.riddleOrder = createShuffledOrder(list.length);
         ks.riddlePos = 0;
@@ -1767,9 +2136,22 @@
 
     // --- 2. 生活口語跟讀邏輯 ---
     function renderSpeak() {
+      stopPlayAllScene();
+      const today = getTodayKey();
+      if (state[currentKid].spokenDateKey !== today) {
+        state[currentKid] = normalizeKidState(currentKid, state[currentKid]);
+        saveState();
+      }
+
+      const allPhrases = getAllPhrasesForKid(currentKid);
+      const doneToday = allPhrases.filter(p => !!state[currentKid].spokenIds[p.id]).length;
+      document.getElementById("todaySpokenCount").textContent = doneToday;
+
       const scenes = DATA[currentKid].scenes;
       const keys = Object.keys(scenes);
       if (!scenes[currentScene]) currentScene = keys[0];
+
+      document.getElementById("rerollRandomBtn").style.display = currentScene === "daily5" ? "inline-block" : "none";
 
       const pillsEl = document.getElementById("scenePills");
       pillsEl.innerHTML = "";
@@ -1784,22 +2166,33 @@
         pillsEl.appendChild(b);
       });
 
+      if (currentScene === "daily5") {
+        const mapById = {};
+        allPhrases.forEach(p => { mapById[p.id] = p; });
+        currentPhraseList = state[currentKid].dailyFiveIds
+          .map(id => mapById[id])
+          .filter(Boolean);
+      } else {
+        currentPhraseList = scenes[currentScene].items;
+      }
+
       const listEl = document.getElementById("phraseList");
       listEl.innerHTML = "";
-      currentPhraseList = scenes[currentScene].items;
 
       currentPhraseList.forEach((p, idx) => {
         const isDone = !!state[currentKid].spokenIds[p.id];
         const card = document.createElement("div");
         card.className = "phrase-card" + (isDone ? " done" : "");
+        card.id = `phrase-card-${idx}`;
         card.innerHTML = `
+          ${p.sceneLabel ? `<div class="phrase-tag">${p.sceneLabel}</div>` : ""}
           <div class="phrase-en">${p.en}</div>
           <div class="phrase-zh">${p.zh}</div>
           <div class="phrase-actions">
             <button class="btn btn-soft" onclick="speakPhrase(${idx}, 0.62)">🐢 慢速唸</button>
             <button class="btn btn-primary" onclick="speakPhrase(${idx}, 0.9)">🐰 正常唸</button>
             <button class="btn ${isDone ? "btn-gray" : "btn-soft"}" onclick="markPhraseDone('${p.id}')">
-              ${isDone ? "✅ 已跟讀 (+1⭐)" : "🎤 我唸完了！"}
+              ${isDone ? "✅ 今日已練 (+1⭐)" : "🎤 我唸完了！"}
             </button>
           </div>
         `;
@@ -1807,10 +2200,53 @@
       });
     }
 
+    function rerollDailyFive() {
+      state[currentKid].dailyFiveIds = pickRandomFiveIds(currentKid);
+      saveState();
+      renderSpeak();
+    }
+
     function speakPhrase(idx, rate) {
+      stopPlayAllScene();
       if (currentPhraseList[idx]) {
-        speakText(currentPhraseList[idx].en, rate);
+        const card = document.getElementById(`phrase-card-${idx}`);
+        if (card) card.classList.add("speaking-now");
+        speakText(currentPhraseList[idx].en, rate, () => {
+          if (card) card.classList.remove("speaking-now");
+        });
       }
+    }
+
+    function togglePlayAllScene() {
+      if (isPlayingAll) {
+        stopPlayAllScene();
+        return;
+      }
+      if (!currentPhraseList.length) return;
+      isPlayingAll = true;
+      const btn = document.getElementById("playAllBtn");
+      btn.textContent = "⏹️ 停止連播";
+      btn.classList.add("playing");
+
+      let idx = 0;
+      function playNext() {
+        if (!isPlayingAll || idx >= currentPhraseList.length) {
+          stopPlayAllScene();
+          return;
+        }
+        document.querySelectorAll(".phrase-card.speaking-now").forEach(el => el.classList.remove("speaking-now"));
+        const card = document.getElementById(`phrase-card-${idx}`);
+        if (card) {
+          card.classList.add("speaking-now");
+          card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        speakText(currentPhraseList[idx].en, 0.72, () => {
+          if (!isPlayingAll) return;
+          idx++;
+          playAllTimer = setTimeout(playNext, 1800);
+        });
+      }
+      playNext();
     }
 
     function markPhraseDone(id) {
@@ -1824,9 +2260,8 @@
       }
     }
 
-    // --- 3. 每週自動刷新任務 + 5 分鐘計時器 ---
+    // --- 3. 4 週主題輪替任務 + 5 分鐘計時器 ---
     function renderQuests() {
-      // 每次渲染任務時再次確認是否跨週
       const thisWeek = getCurrentWeekKey();
       if (state[currentKid].questWeekKey !== thisWeek) {
         state[currentKid].questWeekKey = thisWeek;
@@ -1834,28 +2269,62 @@
         saveState();
       }
 
-      const list = DATA[currentKid].quests;
+      const plans = DATA[currentKid].weekPlans;
+      const autoIdx = getAutoWeekIndex(currentKid);
+      const activeIdx = viewedWeekIdx !== null ? viewedWeekIdx : autoIdx;
+      const plan = plans[activeIdx] || plans[0];
+
+      document.getElementById("weekThemeLabel").textContent =
+        `🔄 本週主題：${plans[autoIdx].themeName}` + (activeIdx !== autoIdx ? `（查看 ${plan.themeName}）` : "");
+
+      const pillsEl = document.getElementById("weekPills");
+      pillsEl.innerHTML = "";
+      plans.forEach((p, idx) => {
+        const b = document.createElement("button");
+        b.className = "week-pill" + (idx === activeIdx ? " active" : "");
+        b.textContent = (idx === autoIdx ? "★ " : "") + `第${idx + 1}週`;
+        b.onclick = () => {
+          viewedWeekIdx = (idx === autoIdx) ? null : idx;
+          renderQuests();
+        };
+        pillsEl.appendChild(b);
+      });
+
+      const list = plan.quests;
       const doneCount = list.filter(q => !!state[currentKid].questIds[q.id]).length;
       document.getElementById("weekProgressText").textContent = `${doneCount} / ${list.length}`;
 
       const el = document.getElementById("questList");
       el.innerHTML = "";
 
-      list.forEach(q => {
+      list.forEach((q, qIdx) => {
         const checked = !!state[currentKid].questIds[q.id];
+        const hasChallenge = qIdx === 1; // 週二任務附上可隨機抽題的小挑戰框
         const item = document.createElement("div");
         item.className = "quest-item" + (checked ? " checked" : "");
         item.onclick = () => toggleQuest(q.id);
         item.innerHTML = `
           <div class="quest-check">${checked ? "✓" : ""}</div>
-          <div>
+          <div style="flex:1; min-width:0;">
             <div class="quest-day">${q.day}</div>
             <div class="quest-title">${q.title}</div>
             <div class="quest-desc">${q.desc}</div>
+            ${hasChallenge ? `
+              <div class="challenge-box" onclick="event.stopPropagation();">
+                <span>${state[currentKid].currentChallenge}</span>
+                <button class="challenge-btn" onclick="rerollChallenge()">🎲 換一題</button>
+              </div>
+            ` : ""}
           </div>
         `;
         el.appendChild(item);
       });
+    }
+
+    function rerollChallenge() {
+      state[currentKid].currentChallenge = pickRandomChallenge(currentKid);
+      saveState();
+      renderQuests();
     }
 
     function toggleQuest(id) {
@@ -1915,6 +2384,7 @@
     function resetCurrentKidProgress() {
       if (confirm(`確定要清除「${DATA[currentKid].name}」目前的星星與進度嗎？`)) {
         state[currentKid] = defaultKidState(currentKid);
+        viewedWeekIdx = null;
         saveState();
         switchKid(currentKid);
       }
