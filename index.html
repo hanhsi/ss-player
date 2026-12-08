@@ -27,7 +27,6 @@
       overscroll-behavior-y: contain;
     }
 
-    /* 密碼錯誤時的輕微晃動動畫 */
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-8px); }
@@ -39,7 +38,6 @@
       animation: shake 0.36s ease-in-out;
     }
 
-    /* 進入主畫面的淡入動畫 */
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -51,12 +49,9 @@
 </head>
 <body class="font-sans text-slate-800 antialiased min-h-screen bg-gradient-to-b from-slate-50 via-blue-50/40 to-teal-50/40 flex flex-col">
 
-  <!-- =========================================================
-       1. 密碼鎖定畫面 (Lock Screen)
-  ========================================================== -->
+  <!-- 1. 密碼鎖定畫面 (Lock Screen) -->
   <main id="lockScreen" class="flex-1 flex items-center justify-center px-4 py-10">
     <div id="lockCard" class="w-full max-w-[400px] bg-white/95 backdrop-blur-md rounded-3xl shadow-xl shadow-slate-200/80 border border-slate-100 p-6 sm:p-8">
-      <!-- Top Icon & Title -->
       <div class="text-center mb-6">
         <div class="w-16 h-16 mx-auto mb-3.5 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-3xl shadow-lg shadow-blue-500/25">
           🔐
@@ -69,7 +64,6 @@
         </p>
       </div>
 
-      <!-- Passcode Form -->
       <form id="unlockForm" class="space-y-4" novalidate>
         <div>
           <label for="passcodeInput" class="sr-only">輸入密碼</label>
@@ -91,13 +85,11 @@
               👁️
             </button>
           </div>
-          <!-- Error Message -->
           <p id="errorMsg" class="hidden text-center text-xs font-bold text-rose-500 mt-2">
             密碼不正確，請再試一次！
           </p>
         </div>
 
-        <!-- Remember Device Checkbox -->
         <label for="rememberCheckbox" class="flex items-center justify-center gap-2.5 py-1 cursor-pointer select-none">
           <input
             id="rememberCheckbox"
@@ -110,7 +102,6 @@
           </span>
         </label>
 
-        <!-- Submit Button -->
         <button
           type="submit"
           class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-[0.98] text-white text-base font-extrabold shadow-lg shadow-blue-500/25 transition"
@@ -125,11 +116,8 @@
     </div>
   </main>
 
-  <!-- =========================================================
-       2. 主畫面學習入口 (Portal Screen)
-  ========================================================== -->
+  <!-- 2. 主畫面學習入口 (Portal Screen) -->
   <div id="portalScreen" class="hidden flex-1 w-full max-w-[480px] mx-auto px-4 pt-5 pb-10 animate-fade-up">
-    <!-- Header -->
     <header class="flex items-center justify-between gap-3 mb-6">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-teal-500 text-white flex items-center justify-center text-2xl shadow-md shadow-blue-500/20 shrink-0">
@@ -145,7 +133,6 @@
         </div>
       </div>
 
-      <!-- Lock Button -->
       <button
         id="lockBtn"
         type="button"
@@ -156,12 +143,8 @@
       </button>
     </header>
 
-    <!-- Dynamic Learning Sections Container -->
-    <div id="sectionsContainer" class="space-y-6">
-      <!-- Rendered from PORTAL_SECTIONS -->
-    </div>
+    <div id="sectionsContainer" class="space-y-6"></div>
 
-    <!-- Footer Note -->
     <footer class="mt-10 pt-4 border-t border-slate-200/70 text-center text-xs text-slate-400 leading-relaxed">
       小提示：用手機 Safari 或 Chrome 打開本頁後，點選「分享」→「加入主畫面」，<br />
       就能像獨立 App 一樣從手機桌面一鍵點開學習！
@@ -176,16 +159,14 @@
          ★ 家長設定區：請在此修改密碼與學習連結清單 ★
       ========================================================== */
 
-      // 1. 登入密碼（修改後，原本記住的裝置會自動要求重新輸入新密碼）
-      const PASSCODE = "1234"; // 可在此修改入口密碼
+      const PASSCODE = "3310";
 
-      // 2. 學習資源連結清單（使用 file 填寫原始檔名，程式會自動透過 encodeURI 轉碼支援中文與空格）
       const PORTAL_SECTIONS = [
         {
           id: "level1",
           title: "Super Star Level 1",
           icon: "🌟",
-          theme: "blue", // 亮藍色系 (#2563EB)
+          theme: "blue",
           items: [
             {
               icon: "🎧",
@@ -211,7 +192,7 @@
           id: "level4",
           title: "Super Star Level 4",
           icon: "🚀",
-          theme: "indigo", // 深靛藍 × 湖水青色系 (#0F766E / #4338CA)
+          theme: "indigo",
           items: [
             {
               icon: "🎧",
@@ -222,10 +203,18 @@
           ]
         },
         {
-          title: "🚀 每日 5 分鐘英文樂園（猜謎・口語・一週任務）",
-          desc: "小可樂 & 小漢堡專屬分齡互動遊戲與生活口語跟讀",
-          href: "kids_english_fun.html",
-          badge: "互動遊戲"
+          id: "fun",
+          title: "每日 5 分鐘互動遊戲",
+          icon: "🎮",
+          theme: "amber",
+          items: [
+            {
+              icon: "🕵️",
+              title: "小漢堡 & 小可樂 英文樂園",
+              subtitle: "分齡猜謎擂台、生活口語慢速跟讀、一週任務",
+              file: "kids_english_fun.html"
+            }
+          ]
         }
       ];
 
@@ -245,7 +234,6 @@
       const lockBtn = document.getElementById("lockBtn");
       const sectionsContainer = document.getElementById("sectionsContainer");
 
-      // 主題色系設定
       const THEMES = {
         blue: {
           headerBg: "bg-gradient-to-r from-blue-500 to-sky-500 text-white shadow-blue-500/20",
@@ -258,14 +246,20 @@
           cardBorder: "border-indigo-100 hover:border-teal-400",
           iconBg: "bg-teal-50 text-teal-700 group-hover:bg-teal-100",
           arrowColor: "text-teal-500 group-hover:text-indigo-800"
+        },
+        amber: {
+          headerBg: "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-orange-500/20",
+          cardBorder: "border-orange-100 hover:border-orange-300",
+          iconBg: "bg-orange-50 text-orange-600 group-hover:bg-orange-100",
+          arrowColor: "text-orange-400 group-hover:text-orange-600"
         }
       };
 
-      // 渲染學習資源卡片
       function renderPortal() {
         sectionsContainer.innerHTML = PORTAL_SECTIONS.map(section => {
           const t = THEMES[section.theme] || THEMES.blue;
-          const cardsHtml = section.items.map(item => `
+          const items = Array.isArray(section.items) ? section.items : [];
+          const cardsHtml = items.map(item => `
             <a
               href="./${encodeURI(item.file)}"
               class="group flex items-center gap-3.5 p-4 rounded-2xl bg-white border-2 ${t.cardBorder} shadow-sm hover:shadow-md active:scale-[0.98] transition-all"
@@ -299,7 +293,6 @@
         }).join("");
       }
 
-      // 顯示主畫面
       function showPortal() {
         lockScreen.classList.add("hidden");
         portalScreen.classList.remove("hidden");
@@ -307,7 +300,6 @@
         passcodeInput.value = "";
       }
 
-      // 顯示鎖定畫面
       function showLockScreen() {
         portalScreen.classList.add("hidden");
         lockScreen.classList.remove("hidden");
@@ -316,16 +308,14 @@
         setTimeout(() => passcodeInput.focus(), 100);
       }
 
-      // 觸發密碼錯誤提示與晃動動畫
       function triggerError() {
         errorMsg.classList.remove("hidden");
         lockCard.classList.remove("animate-shake");
-        void lockCard.offsetWidth; // 重新觸發 CSS animation
+        void lockCard.offsetWidth;
         lockCard.classList.add("animate-shake");
         passcodeInput.select();
       }
 
-      // 驗證密碼表單送出
       unlockForm.addEventListener("submit", function (e) {
         e.preventDefault();
         const entered = passcodeInput.value.trim();
@@ -336,38 +326,30 @@
             } else {
               localStorage.removeItem(STORAGE_KEY);
             }
-          } catch (err) {
-            // 忽略無痕模式或受限瀏覽器的 storage 錯誤
-          }
+          } catch (err) {}
           showPortal();
         } else {
           triggerError();
         }
       });
 
-      // 輸入時隱藏錯誤訊息
       passcodeInput.addEventListener("input", function () {
         errorMsg.classList.add("hidden");
       });
 
-      // 切換密碼顯示 / 隱藏
       toggleEyeBtn.addEventListener("click", function () {
         const isHidden = passcodeInput.type === "password";
         passcodeInput.type = isHidden ? "text" : "password";
         toggleEyeBtn.textContent = isHidden ? "🙈" : "👁️";
       });
 
-      // 鎖定按鈕：清除記住狀態並回到鎖定畫面
       lockBtn.addEventListener("click", function () {
         try {
           localStorage.removeItem(STORAGE_KEY);
-        } catch (err) {
-          // 忽略 storage 錯誤
-        }
+        } catch (err) {}
         showLockScreen();
       });
 
-      // 初始化
       renderPortal();
       let isRemembered = false;
       try {
