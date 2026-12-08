@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小漢堡 & 小可樂 每日 5 分鐘英文樂園</title>
+  <style>
+    :root {
+      --primary: #f97316;
+      --primary-dark: #ea580c;
+      --primary-soft: #fff7ed;
+      --primary-border: #fed7aa;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 18px;
+    }
+
+    body.mode-burger {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #f0f9ff;
+      --primary-border: #bae6fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    /* 頂部孩子切換與星星列 */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 16px;
+    }
+
+    .top-inner {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .app-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .star-badge {
+      background: #fef9c3;
+      border: 1.5px solid #fde047;
+      color: #854d0e;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.2s;
+    }
+
+    .star-badge.pop {
+      transform: scale(1.2);
+    }
+
+    .kid-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .kid-btn {
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      border-radius: 14px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+
+    .kid-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .kid-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    /* 主容器 */
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    /* 三大功能分頁 */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: #e2e8f0;
+      color: #475569;
+      border-radius: 14px;
+      padding: 11px 6px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.15s;
+    }
+
+    .tab-btn span.icon {
+      font-size: 1.25rem;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      border: 1px solid #f1f5f9;
+      margin-bottom: 14px;
+    }
+
+    /* 猜謎卡片樣式 */
+    .riddle-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .riddle-badge {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .riddle-text {
+      font-size: 1.2rem;
+      line-height: 1.55;
+      font-weight: 700;
+      color: var(--text);
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 16px;
+      border-left: 5px solid var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .audio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+    }
+
+    .btn-gray {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .hint-box {
+      display: none;
+      background: #fffbeb;
+      border: 1px dashed #fbbf24;
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .hint-box.show {
+      display: block;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .opt-btn {
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .opt-btn .opt-emoji {
+      font-size: 2rem;
+    }
+
+    .opt-btn .opt-en {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .opt-btn .opt-zh {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .opt-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .opt-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      opacity: 0.7;
+    }
+
+    .feedback-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .feedback-banner.show {
+      display: flex;
+    }
+
+    .feedback-banner.ok {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .feedback-banner.err {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    /* 生活口語跟讀樣式 */
+    .scene-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    .scene-pill {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #475569;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .scene-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .phrase-card {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .phrase-card.done {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .phrase-en {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .phrase-zh {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .phrase-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* 5分鐘計時器與一週任務 */
+    .timer-box {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .timer-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    .timer-display {
+      font-size: 2.6rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      margin: 6px 0 12px;
+      letter-spacing: 2px;
+    }
+
+    .timer-btns {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .timer-btns button {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      border-radius: 12px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .timer-btns button.solid {
+      background: #fff;
+      color: var(--primary-dark);
+      border-color: #fff;
+    }
+
+    .quest-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px;
+      border-radius: 14px;
+      border: 1.5px solid #e2e8f0;
+      background: #fff;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .quest-item.checked {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      opacity: 0.78;
+    }
+
+    .quest-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .quest-item.checked .quest-check {
+      background: var(--primary);
+    }
+
+    .quest-day {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .quest-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 2px 0;
+    }
+
+    .quest-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      text-decoration: underline;
+      font-size: 0.78rem;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body class="mode-cola">
+
+  <div class="top-bar">
+    <div class="top-inner">
+      <div class="header-row">
+        <div class="app-title">🚀 每日 5 分鐘英文樂園</div>
+        <div class="star-badge" id="starBadge">⭐ <span id="starCount">0</span> 顆星</div>
+      </div>
+      <div class="kid-switcher">
+        <button class="kid-btn active" id="btnCola" onclick="switchKid('cola')">
+          <span>🥤 小可樂</span>
+          <span class="kid-sub">6歲・L1基礎</span>
+        </button>
+        <button class="kid-btn" id="btnBurger" onclick="switchKid('burger')">
+          <span>🍔 小漢堡</span>
+          <span class="kid-sub">9歲・L4進階</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="nav-tabs">
+      <button class="tab-btn active" data-tab="riddle" onclick="switchTab('riddle')">
+        <span class="icon">🕵️</span>
+        <span>猜謎擂台</span>
+      </button>
+      <button class="tab-btn" data-tab="speak" onclick="switchTab('speak')">
+        <span class="icon">🗣️</span>
+        <span>生活口語</span>
+      </button>
+      <button class="tab-btn" data-tab="quest" onclick="switchTab('quest')">
+        <span class="icon">📅</span>
+        <span>一週任務</span>
+      </button>
+    </div>
+
+    <!-- 分頁 1：猜謎大挑戰（每次只出一題） -->
+    <div class="panel active" id="panel-riddle">
+      <div class="card">
+        <div class="riddle-header">
+          <span class="riddle-badge" id="riddleProgress">第 1 / 8 題</span>
+          <span style="font-size:0.82rem; color:var(--muted);">每次一題・答對得 2 ⭐</span>
+        </div>
+
+        <div class="riddle-text" id="riddleQuestion">Loading...</div>
+
+        <div class="audio-row">
+          <button class="btn btn-primary" onclick="speakRiddle(0.85)">🔊 聽題目</button>
+          <button class="btn btn-soft" onclick="speakRiddle(0.62)">🐢 慢速再聽一次</button>
+          <button class="btn btn-gray" onclick="toggleHint()">💡 中文提示</button>
+        </div>
+
+        <div class="hint-box" id="riddleHint"></div>
+
+        <div style="font-size:0.88rem; font-weight:700; color:var(--muted); margin-bottom:6px;">
+          👇 點選你猜的答案：
+        </div>
+        <div class="options-grid" id="riddleOptions"></div>
+
+        <div class="feedback-banner" id="riddleFeedback">
+          <span id="feedbackText"></span>
+          <button class="btn btn-primary" id="nextRiddleBtn" onclick="nextRiddle()" style="display:none;">下一題 ➡️</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分頁 2：生活情境口語跟讀 -->
+    <div class="panel" id="panel-speak">
+      <div class="scene-pills" id="scenePills"></div>
+      <div id="phraseList"></div>
+    </div>
+
+    <!-- 分頁 3：一週 5 分鐘微活動 + 計時器 -->
+    <div class="panel" id="panel-quest">
+      <div class="timer-box">
+        <div class="timer-label">⏱️ 每天只要 5 分鐘・專注計時器</div>
+        <div class="timer-display" id="timerDisplay">05:00</div>
+        <div class="timer-btns">
+          <button class="solid" id="timerStartBtn" onclick="toggleTimer()">▶️ 開始計時</button>
+          <button onclick="resetTimer()">🔄 重設</button>
+        </div>
+      </div>
+      <div id="questList"></div>
+    </div>
+
+    <div class="footer-note">
+      點選喇叭即可使用手機內建英文語音朗讀<br/>
+      <button class="reset-link" onclick="resetCurrentKidProgress()">清除目前孩子的星星與進度</button>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {
+      cola: {
+        name: "小可樂",
+        riddles: [
+          {
+            q: "I have no wheels. I am light and colorful. You can fly me in the sky on a windy day. What am I?",
+            hint: "我沒有輪子，又輕又有顏色，風大的時候你可以放我飛上天空。",
+            answer: 0,
+            options: [
+              { emoji: "🪁", en: "a kite", zh: "風箏" },
+              { emoji: "🚲", en: "a bicycle", zh: "腳踏車" },
+              { emoji: "🤖", en: "a robot", zh: "機器人" },
+              { emoji: "🧱", en: "blocks", zh: "積木" }
+            ]
+          },
+          {
+            q: "I am round. You can bounce me, kick me, or throw me in the park. What am I?",
+            hint: "我是圓圓的，你可以在公園拍我、踢我或丟我。",
+            answer: 2,
+            options: [
+              { emoji: "🪆", en: "a doll", zh: "洋娃娃" },
+              { emoji: "🚗", en: "a car", zh: "小汽車" },
+              { emoji: "⚽", en: "a ball", zh: "球" },
+              { emoji: "🪁", en: "a kite", zh: "風箏" }
+            ]
+          },
+          {
+            q: "I have a square head and metal arms. I walk like beep-boop-beep! What am I?",
+            hint: "我有方方的頭和金屬手臂，走路會發出嗶啵嗶的聲音！",
+            answer: 1,
+            options: [
+              { emoji: "🐶", en: "a dog", zh: "小狗" },
+              { emoji: "🤖", en: "a robot", zh: "機器人" },
+              { emoji: "🍎", en: "an apple", zh: "蘋果" },
+              { emoji: "⚽", en: "a ball", zh: "球" }
+            ]
+          },
+          {
+            q: "I have two wheels and a bell. You ride me with your feet. Ring, ring! What am I?",
+            hint: "我有兩個輪子和一個鈴鐺，你要用雙腳踩著騎我，叮鈴叮鈴！",
+            answer: 3,
+            options: [
+              { emoji: "🚗", en: "a car", zh: "汽車" },
+              { emoji: "🪁", en: "a kite", zh: "風箏" },
+              { emoji: "🧱", en: "blocks", zh: "積木" },
+              { emoji: "🚲", en: "a bicycle", zh: "腳踏車" }
+            ]
+          },
+          {
+            q: "We are colorful squares and rectangles. You can stack us up to build a tall castle. What are we?",
+            hint: "我們是五顏六色的方塊，你可以把我們疊高高蓋成一座大城堡。",
+            answer: 0,
+            options: [
+              { emoji: "🧱", en: "blocks", zh: "積木" },
+              { emoji: "⚽", en: "balls", zh: "球" },
+              { emoji: "🪆", en: "dolls", zh: "娃娃" },
+              { emoji: "🖍️", en: "crayons", zh: "蠟筆" }
+            ]
+          },
+          {
+            q: "I am red, round, and crunchy. I grow on a tree. Crunch, crunch! Yummy! What am I?",
+            hint: "我紅紅圓圓又脆脆的，長在樹上，咬起來卡滋卡滋好好吃！",
+            answer: 2,
+            options: [
+              { emoji: "🍌", en: "a banana", zh: "香蕉" },
+              { emoji: "🥛", en: "milk", zh: "牛奶" },
+              { emoji: "🍎", en: "an apple", zh: "蘋果" },
+              { emoji: "🤖", en: "a robot", zh: "機器人" }
+            ]
+          },
+          {
+            q: "I have four legs and a wagging tail. I like bones and I say 'Woof, woof!' What am I?",
+            hint: "我有四條腿和會搖擺的尾巴，喜歡啃骨頭，叫聲是汪汪！",
+            answer: 1,
+            options: [
+              { emoji: "🐱", en: "a cat", zh: "小貓" },
+              { emoji: "🐶", en: "a dog", zh: "小狗" },
+              { emoji: "🐟", en: "a fish", zh: "魚" },
+              { emoji: "🐦", en: "a bird", zh: "小鳥" }
+            ]
+          },
+          {
+            q: "I have four wheels and doors. Daddy drives me on the road. Beep, beep! What am I?",
+            hint: "我有四個輪子和車門，爸爸會開著我在馬路上跑，叭叭！",
+            answer: 0,
+            options: [
+              { emoji: "🚗", en: "a car", zh: "汽車" },
+              { emoji: "🚲", en: "a bicycle", zh: "腳踏車" },
+              { emoji: "🪁", en: "a kite", zh: "風箏" },
+              { emoji: "⚽", en: "a ball", zh: "球" }
+            ]
+          }
+        ],
+        scenes: {
+          dinner: {
+            label: "🍽️ 吃飯時間",
+            items: [
+              { id: "c_d1", en: "I'm hungry!", zh: "我肚子餓了！" },
+              { id: "c_d2", en: "Yummy! I like it.", zh: "好好吃！我喜歡。" },
+              { id: "c_d3", en: "Water, please.", zh: "請給我水。" },
+              { id: "c_d4", en: "Thank you, Mommy!", zh: "謝謝媽媽！" }
+            ]
+          },
+          bath: {
+            label: "🛁 洗澡時間",
+            items: [
+              { id: "c_b1", en: "Time for a bath!", zh: "洗澡時間到！" },
+              { id: "c_b2", en: "Wash my hands.", zh: "洗洗手。" },
+              { id: "c_b3", en: "So warm and nice!", zh: "好溫暖好舒服！" }
+            ]
+          },
+          tidy: {
+            label: "🧸 收玩具",
+            items: [
+              { id: "c_t1", en: "Clean up, clean up!", zh: "收乾淨、收乾淨！" },
+              { id: "c_t2", en: "Put the blocks in the box.", zh: "把積木放進盒子裡。" },
+              { id: "c_t3", en: "All done!", zh: "全部完成了！" }
+            ]
+          },
+          bed: {
+            label: "🌙 睡前晚安",
+            items: [
+              { id: "c_s1", en: "I'm sleepy.", zh: "我想睡覺了。" },
+              { id: "c_s2", en: "Good night! Sweet dreams.", zh: "晚安！祝你有個好夢。" }
+            ]
+          }
+        },
+        quests: [
+          { id: "cq1", day: "週一 Mon", title: "🎵 韻律洗耳朵", desc: "打開 Super Star L1 或 Cool ABC 1 播放器，邊聽歌曲邊拍手抓節奏 5 分鐘。" },
+          { id: "cq2", day: "週二 Tue", title: "🏃 快閃找玩具", desc: "聽到 ball / blocks / car 時，10 秒內在房間摸到那個玩具！" },
+          { id: "cq3", day: "週三 Wed", title: "🎨 畫畫聽力挑戰", desc: "聽指令畫圖：Draw a big yellow kite.（畫一隻大大的黃色風箏）。" },
+          { id: "cq4", day: "週四 Thu", title: "🎭 打招呼接龍", desc: "練習對話：How are you? — I'm fine. Thank you." },
+          { id: "cq5", day: "週五 Fri", title: "🚂 單字火車衝刺", desc: "打開「單字火車 Super Star Level 1」玩 5 分鐘，複習本週單字。" },
+          { id: "cq6", day: "週六 Sat", title: "📺 英文短片時間", desc: "看 5 分鐘英文卡通（如 Peppa Pig），指出 3 個你聽得懂的東西。" },
+          { id: "cq7", day: "週日 Sun", title: "🕵️ 睡前猜謎擂台", desc: "在「猜謎擂台」答對 3 題，幫自己賺進星星！" }
+        ]
+      },
+
+      burger: {
+        name: "小漢堡",
+        riddles: [
+          {
+            q: "You wear me on your hand to catch a fast white ball. You cannot hit with me, you can only catch. What am I?",
+            hint: "你把我戴在手上接快速飛來的白球，不能拿我打擊，只能用來接球。",
+            answer: 1,
+            options: [
+              { emoji: "🏏", en: "a baseball bat", zh: "棒球棒" },
+              { emoji: "🧤", en: "a baseball glove", zh: "棒球手套" },
+              { emoji: "⛑️", en: "a helmet", zh: "打擊頭盔" },
+              { emoji: "👟", en: "sneakers", zh: "運動鞋" }
+            ]
+          },
+          {
+            q: "I am long and hard. You hold me with both hands and swing me to hit a home run. What am I?",
+            hint: "我又長又硬，你用雙手握緊我揮棒，目標是打出全壘打！",
+            answer: 0,
+            options: [
+              { emoji: "🏏", en: "a baseball bat", zh: "棒球棒" },
+              { emoji: "🧤", en: "a baseball glove", zh: "棒球手套" },
+              { emoji: "🎹", en: "a piano", zh: "鋼琴" },
+              { emoji: "☂️", en: "an umbrella", zh: "雨傘" }
+            ]
+          },
+          {
+            q: "I have black and white keys. You sit on a bench and use ten fingers to play music on me. What am I?",
+            hint: "我有黑白相間的琴鍵，你坐在琴椅上用十根手指彈出美妙音樂。",
+            answer: 2,
+            options: [
+              { emoji: "🎸", en: "a guitar", zh: "吉他" },
+              { emoji: "🥁", en: "a drum", zh: "鼓" },
+              { emoji: "🎹", en: "a piano", zh: "鋼琴" },
+              { emoji: "📻", en: "a radio", zh: "收音機" }
+            ]
+          },
+          {
+            q: "I stay closed on sunny days, but I open wide over your head when rain falls from the sky. What am I?",
+            hint: "晴天時我收起來，下雨時我會在你頭頂張開擋雨。",
+            answer: 3,
+            options: [
+              { emoji: "🎒", en: "a backpack", zh: "後背包" },
+              { emoji: "🧥", en: "a jacket", zh: "外套" },
+              { emoji: "🧢", en: "a cap", zh: "棒球帽" },
+              { emoji: "☂️", en: "an umbrella", zh: "雨傘" }
+            ]
+          },
+          {
+            q: "I stand in the kitchen and keep milk, fruit, and ice cream very cold inside me. What am I?",
+            hint: "我站在廚房裡，把牛奶、水果和冰淇淋冰得涼涼的。",
+            answer: 1,
+            options: [
+              { emoji: "🧺", en: "a basket", zh: "籃子" },
+              { emoji: "🧊", en: "a refrigerator", zh: "電冰箱" },
+              { emoji: "🛋️", en: "a sofa", zh: "沙發" },
+              { emoji: "🚿", en: "a shower", zh: "蓮蓬頭" }
+            ]
+          },
+          {
+            q: "I am a quiet place full of bookshelves. You can borrow storybooks here for free, but you must not shout! Where am I?",
+            hint: "我是一個擺滿書架的安靜地方，可以免費借故事書，但不能大聲喧嘩！",
+            answer: 2,
+            options: [
+              { emoji: "🏟️", en: "a stadium", zh: "棒球場" },
+              { emoji: "超市", en: "a supermarket", zh: "超市" },
+              { emoji: "📚", en: "a library", zh: "圖書館" },
+              { emoji: "🏥", en: "a hospital", zh: "醫院" }
+            ]
+          },
+          {
+            q: "You put your textbooks, pencil case, and water bottle inside me, and carry me on your shoulders to school. What am I?",
+            hint: "你把課本、鉛筆盒和水壺放進我裡面，背在肩膀上去上學。",
+            answer: 0,
+            options: [
+              { emoji: "🎒", en: "a backpack", zh: "書包／後背包" },
+              { emoji: "🧤", en: "a glove", zh: "手套" },
+              { emoji: "⏰", en: "a clock", zh: "時鐘" },
+              { emoji: "🪑", en: "a chair", zh: "椅子" }
+            ]
+          },
+          {
+            q: "I have a round face and two hands, but no arms or legs. I hang on the wall and tell you when it is time for school. What am I?",
+            hint: "我有圓圓的臉和兩根指針，但沒有手腳，掛在牆上告訴你幾點該上學了。",
+            answer: 3,
+            options: [
+              { emoji: "🪞", en: "a mirror", zh: "鏡子" },
+              { emoji: "🖼️", en: "a picture", zh: "圖畫" },
+              { emoji: "🧭", en: "a compass", zh: "指南針" },
+              { emoji: "⏰", en: "a clock", zh: "時鐘" }
+            ]
+          }
+        ],
+        scenes: {
+          dinner: {
+            label: "🍽️ 吃飯時間",
+            items: [
+              { id: "b_d1", en: "What's for dinner tonight?", zh: "今晚吃什麼？" },
+              { id: "b_d2", en: "Could you pass me the bowl, please?", zh: "可以幫我遞一下碗嗎？" },
+              { id: "b_d3", en: "This tastes amazing!", zh: "這道菜吃起來超讚！" },
+              { id: "b_d4", en: "I'm full. Thank you for dinner!", zh: "我吃飽了，謝謝晚餐！" }
+            ]
+          },
+          bath: {
+            label: "🛁 洗澡時間",
+            items: [
+              { id: "b_b1", en: "I'm going to take a shower now.", zh: "我現在要去沖澡了。" },
+              { id: "b_b2", en: "The water is a little too hot.", zh: "水有一點太燙了。" },
+              { id: "b_b3", en: "I'm all clean and ready for bed.", zh: "我洗乾淨準備睡覺了。" }
+            ]
+          },
+          tidy: {
+            label: "🧸 收拾房間",
+            items: [
+              { id: "b_t1", en: "Let's put all the toys back in the bin.", zh: "我們把所有玩具放回收納箱吧。" },
+              { id: "b_t2", en: "Where should I put my baseball glove?", zh: "我的棒球手套要放哪裡？" },
+              { id: "b_t3", en: "Everything is neat and tidy now.", zh: "現在所有東西都整整齊齊了。" }
+            ]
+          },
+          bed: {
+            label: "🌙 睡前聊天",
+            items: [
+              { id: "b_s1", en: "Today was a great day!", zh: "今天是很棒的一天！" },
+              { id: "b_s2", en: "See you tomorrow morning!", zh: "明天早上見！" }
+            ]
+          }
+        },
+        quests: [
+          { id: "bq1", day: "週一 Mon", title: "🎧 L4 課文抓關鍵字", desc: "播放 Super Star L4 對話 1 遍，試著抓出並複誦 2 個聽懂的句子。" },
+          { id: "bq2", day: "週二 Tue", title: "🔍 英文形容大考驗", desc: "用 2 句英文形容家裡一樣物品（顏色＋用途），考考弟弟或爸爸媽媽。" },
+          { id: "bq3", day: "週三 Wed", title: "⚾ 棒球裝備速畫", desc: "畫出一樣棒球場上的裝備，並用英文寫出或唸出它的名稱。" },
+          { id: "bq4", day: "週四 Thu", title: "🗣️ 生活情境對話", desc: "到「生活口語」分頁，用正常語速跟讀完「吃飯時間」4 句話。" },
+          { id: "bq5", day: "週五 Fri", title: "🚂 L4 單字火車計時", desc: "挑戰 Super Star Level 4 單字火車 5 分鐘，測試自己能連對幾題。" },
+          { id: "bq6", day: "週六 Sat", title: "🏟️ 運動英文精華", desc: "看 5 分鐘 MLB 精華短片，學 1 個英文轉播詞（如 Home run / Strike out）。" },
+          { id: "bq7", day: "週日 Sun", title: "🕵️ 猜謎擂台挑戰", desc: "完成「猜謎擂台」至少 4 題，看看能不能一次就猜對！" }
+        ]
+      }
+    };
+
+    // 狀態管理
+    const STORAGE_KEY = "kids_english_fun_v1";
+    let state = loadState();
+    let currentKid = state.lastKid || "cola";
+    let currentScene = "dinner";
+    let hintVisible = false;
+    let riddleSolved = false;
+
+    // 計時器變數
+    let timerSeconds = 300;
+    let timerInterval = null;
+
+    function defaultKidState() {
+      return {
+        stars: 0,
+        riddleIdx: 0,
+        spokenIds: {},
+        questIds: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            lastKid: parsed.lastKid || "cola",
+            cola: { ...defaultKidState(), ...(parsed.cola || {}) },
+            burger: { ...defaultKidState(), ...(parsed.burger || {}) }
+          };
+        }
+      } catch (e) {}
+      return {
+        lastKid: "cola",
+        cola: defaultKidState(),
+        burger: defaultKidState()
+      };
+    }
+
+    function saveState() {
+      state.lastKid = currentKid;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // 音效（內建 Web Audio API 清脆提示音，無需外部檔案）
+    function playChime(type = "ok") {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        if (type === "ok") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.45);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(260, ctx.currentTime);
+          osc.frequency.setValueAtTime(220, ctx.currentTime + 0.14);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.3);
+        }
+      } catch (e) {}
+    }
+
+    // 英文語音朗讀
+    function speakText(text, rate = 0.85) {
+      if (!("speechSynthesis" in window)) {
+        alert("此瀏覽器不支援語音朗讀功能");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const enVoice = voices.find(v => v.lang.includes("en-US") && (v.name.includes("Samantha") || v.name.includes("Google") || v.default))
+                   || voices.find(v => v.lang.startsWith("en"));
+      if (enVoice) utter.voice = enVoice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    function addStars(n) {
+      state[currentKid].stars += n;
+      saveState();
+      updateStarDisplay(true);
+    }
+
+    function updateStarDisplay(animate = false) {
+      const el = document.getElementById("starCount");
+      const badge = document.getElementById("starBadge");
+      el.textContent = state[currentKid].stars;
+      if (animate) {
+        badge.classList.add("pop");
+        setTimeout(() => badge.classList.remove("pop"), 260);
+      }
+    }
+
+    // 切換孩子
+    function switchKid(kid) {
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      currentKid = kid;
+      saveState();
+
+      document.body.className = kid === "burger" ? "mode-burger" : "mode-cola";
+      document.getElementById("btnCola").classList.toggle("active", kid === "cola");
+      document.getElementById("btnBurger").classList.toggle("active", kid === "burger");
+
+      updateStarDisplay(false);
+      renderRiddle();
+      renderSpeak();
+      renderQuests();
+    }
+
+    // 切換分頁
+    function switchTab(tab) {
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      document.querySelectorAll(".panel").forEach(p => {
+        p.classList.toggle("active", p.id === "panel-" + tab);
+      });
+    }
+
+    // --- 1. 猜謎邏輯 ---
+    function renderRiddle() {
+      const list = DATA[currentKid].riddles;
+      const idx = state[currentKid].riddleIdx % list.length;
+      const item = list[idx];
+
+      hintVisible = false;
+      riddleSolved = false;
+
+      document.getElementById("riddleProgress").textContent = `第 ${idx + 1} / ${list.length} 題`;
+      document.getElementById("riddleQuestion").textContent = item.q;
+      const hintBox = document.getElementById("riddleHint");
+      hintBox.textContent = "💡 中文提示：" + item.hint;
+      hintBox.classList.remove("show");
+
+      const fb = document.getElementById("riddleFeedback");
+      fb.className = "feedback-banner";
+      document.getElementById("nextRiddleBtn").style.display = "none";
+
+      const grid = document.getElementById("riddleOptions");
+      grid.innerHTML = "";
+      item.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerHTML = `
+          <span class="opt-emoji">${opt.emoji}</span>
+          <span class="opt-en">${opt.en}</span>
+          <span class="opt-zh">${opt.zh}</span>
+        `;
+        btn.onclick = () => checkRiddleAnswer(i, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    function speakRiddle(rate) {
+      const list = DATA[currentKid].riddles;
+      const idx = state[currentKid].riddleIdx % list.length;
+      speakText(list[idx].q, rate);
+    }
+
+    function toggleHint() {
+      hintVisible = !hintVisible;
+      document.getElementById("riddleHint").classList.toggle("show", hintVisible);
+    }
+
+    function checkRiddleAnswer(choiceIdx, btnEl) {
+      if (riddleSolved) return;
+      const list = DATA[currentKid].riddles;
+      const idx = state[currentKid].riddleIdx % list.length;
+      const item = list[idx];
+
+      const fb = document.getElementById("riddleFeedback");
+      const fbText = document.getElementById("feedbackText");
+      const nextBtn = document.getElementById("nextRiddleBtn");
+
+      if (choiceIdx === item.answer) {
+        riddleSolved = true;
+        btnEl.classList.add("correct");
+        playChime("ok");
+        addStars(2);
+        speakText("Great job! It is " + item.options[choiceIdx].en + "!", 0.9);
+        fb.className = "feedback-banner show ok";
+        fbText.textContent = `🎉 答對了！就是 ${item.options[choiceIdx].en}（+2 ⭐）`;
+        nextBtn.style.display = "inline-flex";
+      } else {
+        btnEl.classList.add("wrong");
+        playChime("err");
+        fb.className = "feedback-banner show err";
+        fbText.textContent = "🤔 再想一想喔，可以點「慢速再聽一次」或看提示！";
+        nextBtn.style.display = "none";
+      }
+    }
+
+    function nextRiddle() {
+      const list = DATA[currentKid].riddles;
+      state[currentKid].riddleIdx = (state[currentKid].riddleIdx + 1) % list.length;
+      saveState();
+      renderRiddle();
+    }
+
+    // --- 2. 生活口語跟讀邏輯 ---
+    function renderSpeak() {
+      const scenes = DATA[currentKid].scenes;
+      const keys = Object.keys(scenes);
+      if (!scenes[currentScene]) currentScene = keys[0];
+
+      const pillsEl = document.getElementById("scenePills");
+      pillsEl.innerHTML = "";
+      keys.forEach(k => {
+        const b = document.createElement("button");
+        b.className = "scene-pill" + (k === currentScene ? " active" : "");
+        b.textContent = scenes[k].label;
+        b.onclick = () => {
+          currentScene = k;
+          renderSpeak();
+        };
+        pillsEl.appendChild(b);
+      });
+
+      const listEl = document.getElementById("phraseList");
+      listEl.innerHTML = "";
+      scenes[currentScene].items.forEach(p => {
+        const isDone = !!state[currentKid].spokenIds[p.id];
+        const card = document.createElement("div");
+        card.className = "phrase-card" + (isDone ? " done" : "");
+        card.innerHTML = `
+          <div class="phrase-en">${p.en}</div>
+          <div class="phrase-zh">${p.zh}</div>
+          <div class="phrase-actions">
+            <button class="btn btn-soft" onclick="speakText(\`${p.en.replace(/`/g, "")}\`, 0.62)">🐢 慢速唸</button>
+            <button class="btn btn-primary" onclick="speakText(\`${p.en.replace(/`/g, "")}\`, 0.9)">🐰 正常唸</button>
+            <button class="btn ${isDone ? "btn-gray" : "btn-soft"}" onclick="markPhraseDone('${p.id}')">
+              ${isDone ? "✅ 已跟讀 (+1⭐)" : "🎤 我唸完了！"}
+            </button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function markPhraseDone(id) {
+      if (!state[currentKid].spokenIds[id]) {
+        state[currentKid].spokenIds[id] = true;
+        playChime("ok");
+        addStars(1);
+        renderSpeak();
+      } else {
+        playChime("ok");
+      }
+    }
+
+    // --- 3. 一週任務 + 5 分鐘計時器 ---
+    function renderQuests() {
+      const list = DATA[currentKid].quests;
+      const el = document.getElementById("questList");
+      el.innerHTML = "";
+
+      list.forEach(q => {
+        const checked = !!state[currentKid].questIds[q.id];
+        const item = document.createElement("div");
+        item.className = "quest-item" + (checked ? " checked" : "");
+        item.onclick = () => toggleQuest(q.id);
+        item.innerHTML = `
+          <div class="quest-check">${checked ? "✓" : ""}</div>
+          <div>
+            <div class="quest-day">${q.day}</div>
+            <div class="quest-title">${q.title}</div>
+            <div class="quest-desc">${q.desc}</div>
+          </div>
+        `;
+        el.appendChild(item);
+      });
+    }
+
+    function toggleQuest(id) {
+      const wasChecked = !!state[currentKid].questIds[id];
+      if (!wasChecked) {
+        state[currentKid].questIds[id] = true;
+        playChime("ok");
+        addStars(3);
+      } else {
+        delete state[currentKid].questIds[id];
+        saveState();
+      }
+      renderQuests();
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerStartBtn");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "▶️ 繼續計時";
+      } else {
+        if (timerSeconds <= 0) timerSeconds = 300;
+        btn.textContent = "⏸️ 暫停";
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          updateTimerUI();
+          if (timerSeconds <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = "▶️ 開始計時";
+            playChime("ok");
+            addStars(3);
+            speakText("Time is up! Great job today!", 0.9);
+            alert("🎉 5 分鐘時間到！太棒了，獲得 3 顆星星！");
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerSeconds = 300;
+      document.getElementById("timerStartBtn").textContent = "▶️ 開始計時";
+      updateTimerUI();
+    }
+
+    function resetCurrentKidProgress() {
+      if (confirm(`確定要清除「${DATA[currentKid].name}」目前的星星與打卡紀錄嗎？`)) {
+        state[currentKid] = defaultKidState();
+        saveState();
+        switchKid(currentKid);
+      }
+    }
+
+    // 初始化
+    switchKid(currentKid);
+  </script>
+</body>
+</html>
